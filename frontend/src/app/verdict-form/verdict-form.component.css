@@ -1,10 +1,6 @@
 .form {
   display: grid;
-  gap: 1.5rem;
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  gap: 1.25rem;
 }
 
 fieldset {
@@ -261,10 +257,6 @@ button:disabled {
 }
 
 @media (max-width: 480px) {
-  .form {
-    padding: 1rem;
-  }
-
   .options {
     gap: 0.4rem;
   }

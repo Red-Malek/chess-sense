@@ -1,0 +1,11 @@
+<ol class="moves" aria-label="Your line" aria-live="polite">
+  @for (row of rows(); track row.number) {
+    <li class="row">
+      <span class="num">{{ row.number }}.</span>
+      <span class="ply" [class.last]="row.whiteIsLast">{{ row.white }}</span>
+      <span class="ply" [class.last]="row.blackIsLast">{{ row.black ?? '' }}</span>
+    </li>
+  } @empty {
+    <li class="empty">{{ emptyText() }}</li>
+  }
+</ol>

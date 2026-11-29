@@ -13,6 +13,7 @@ import { Verdict } from '../models/verdict.model';
 export class VerdictFormComponent {
   readonly positionId = input.required<number>();
   readonly answered = output<Answer>();
+  readonly submitLabel = input('Submit evaluation');
 
   protected readonly verdictOptions: { value: Verdict; label: string }[] = [
     { value: 'WHITE_BETTER', label: 'White is better' },
