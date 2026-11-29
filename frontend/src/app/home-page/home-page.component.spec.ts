@@ -22,7 +22,7 @@ describe('HomePageComponent', () => {
 
   it('offers a free session and Sign Up when logged out', async () => {
     await create(false);
-    expect(text()).toContain('Try a free session');
+    expect(text()).toContain('Try a session');
     expect(text()).toContain('Sign Up');
     expect(text()).toContain('Solve positions to see your stats');
   });
@@ -30,7 +30,7 @@ describe('HomePageComponent', () => {
   it('offers Start Training and View Progress when logged in', async () => {
     await create(true);
     expect(text()).toContain('View Progress');
-    expect(text()).not.toContain('Try a free session');
+    expect(text()).not.toContain('Try a session');
   });
 
   it('shows real session stats only when logged in with answers', async () => {
