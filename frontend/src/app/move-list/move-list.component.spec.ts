@@ -4,9 +4,13 @@ import { MoveListComponent } from './move-list.component';
 describe('MoveListComponent', () => {
   let fixture: ComponentFixture<MoveListComponent>;
 
+  // Angular strips the whitespace between the cells, so join the cell texts explicitly.
   const rows = () =>
     Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('li.row')).map((li) =>
-      (li.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      Array.from(li.querySelectorAll('span'))
+        .map((cell) => (cell.textContent ?? '').trim())
+        .filter(Boolean)
+        .join(' '),
     );
 
   beforeEach(async () => {
