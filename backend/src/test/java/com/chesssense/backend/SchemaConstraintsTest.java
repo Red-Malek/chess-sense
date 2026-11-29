@@ -110,7 +110,8 @@ class SchemaConstraintsTest {
     @Test
     void positionKeepsItsCategories() {
         Category c = new Category();
-        c.setName("Tactical");
+        String name = "TestCat" + SEQ.incrementAndGet();
+        c.setName(name);
         c = categories.saveAndFlush(c);
 
         Position p = new Position();
@@ -125,7 +126,7 @@ class SchemaConstraintsTest {
         em.clear();
         assertThat(positions.findById(id).orElseThrow().getCategories())
             .extracting(Category::getName)
-            .containsExactly("Tactical");
+            .containsExactly(name);
     }
 
     // ------------------------------------------------------------ session composition

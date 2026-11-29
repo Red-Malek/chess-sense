@@ -8,4 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SessionPositionRepository extends JpaRepository<SessionPosition, Long> {
     List<SessionPosition> findByTrainingSessionIdOrderByOrderIndexAsc(Long trainingSessionId);
     Optional<SessionPosition> findByTrainingSessionIdAndOrderIndex(Long trainingSessionId, int orderIndex);
+    boolean existsByPositionId(Long positionId);
 }
