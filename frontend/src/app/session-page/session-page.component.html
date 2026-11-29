@@ -1,21 +1,91 @@
-<main class="page">
-  <header class="header">
-    <h1 class="brand">Chess<span>Sense</span></h1>
-    <p class="tagline">Trust your intuition. Test your judgment.</p>
-  </header>
-
+<main class="session">
   @if (positionService.loading()) {
     <p class="status">Loading positions…</p>
   } @else if (positionService.error()) {
     <p class="status status-error">{{ positionService.error() }}</p>
   } @else if (currentPosition(); as position) {
-    <p class="position-label">Position {{ position.id }}</p>
-    <app-board-view [fen]="position.fen" />
+    <div class="layout">
+      <section class="board-col" aria-label="Chess position">
+        <app-board-view
+          [fen]="boardFen()"
+          [interactive]="stage() === 'proving'"
+          [tryMove]="tryMove"
+        />
+      </section>
 
-    @if (currentAnswered()) {
-      <p class="confirmation">Your evaluation has been recorded.</p>
-    } @else {
-      <app-verdict-form [positionId]="position.id" (answered)="onAnswered($event)" />
-    }
+      <aside class="panel" aria-label="Your answer">
+        <div class="panel-top">
+          <span class="timer" role="timer" aria-label="Time spent on this position">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M12 9v4l3 2M9 3h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            {{ timeShown() | clock }}
+          </span>
+          <span class="progress">
+            Position {{ currentIndex() + 1 }} of {{ positionService.positions().length }}
+          </span>
+        </div>
+
+        <h1 class="prompt">{{ prompt() }}</h1>
+
+        @if (shownAnswer(); as answer) {
+          <p class="chip">
+            You said <strong>{{ verdictLabel(answer) }}</strong> at
+            <strong>{{ answer.confidence }}%</strong>
+          </p>
+        }
+
+        @switch (stage()) {
+          @case ('evaluating') {
+            <app-verdict-form
+              [positionId]="position.id"
+              submitLabel="Lock answer"
+              (answered)="lock($event, position)"
+            />
+          }
+          @case ('proving') {
+            <p class="hint">Move pieces on the board to enter the line that supports your answer.</p>
+            <app-move-list
+              [moves]="sans()"
+              [firstMoveNumber]="numbering().firstMoveNumber"
+              [blackFirst]="numbering().blackFirst"
+              emptyText="Move a piece on the board to start your line."
+            />
+            <div class="actions">
+              <button type="button" class="ghost" (click)="undo()" [disabled]="lineMoves().length === 0">
+                Undo
+              </button>
+              <button type="button" class="ghost" (click)="reset()" [disabled]="lineMoves().length === 0">
+                Reset
+              </button>
+            </div>
+            <button type="button" class="primary" (click)="submit(true)" [disabled]="lineMoves().length === 0">
+              Submit evaluation
+            </button>
+            <button type="button" class="link" (click)="submit(false)">Skip proof</button>
+          }
+          @case ('submitted') {
+            <app-move-list
+              [moves]="sans()"
+              [firstMoveNumber]="numbering().firstMoveNumber"
+              [blackFirst]="numbering().blackFirst"
+              emptyText="No line was entered for this position."
+            />
+            <p class="note">
+              Your evaluation is recorded. The reference answer and explanation will appear here
+              once sessions are connected to the server.
+            </p>
+          }
+        }
+
+        <nav class="bar" aria-label="Position navigation">
+          <button type="button" class="nav" (click)="go(-1)" [disabled]="!canGoPrevious()">
+            ‹ Previous
+          </button>
+          <button type="button" class="nav" (click)="go(1)" [disabled]="!canGoNext()">Next ›</button>
+        </nav>
+      </aside>
+    </div>
   }
 </main>
