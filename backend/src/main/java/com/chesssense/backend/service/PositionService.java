@@ -1,0 +1,108 @@
+package com.chesssense.backend.service;
+
+import com.chesssense.backend.dto.PositionAdminResponse;
+import com.chesssense.backend.dto.PositionPlayResponse;
+import com.chesssense.backend.dto.PositionRequest;
+import com.chesssense.backend.entity.Category;
+import com.chesssense.backend.entity.Position;
+import com.chesssense.backend.exception.BadRequestException;
+import com.chesssense.backend.exception.ConflictException;
+import com.chesssense.backend.exception.ResourceNotFoundException;
+import com.chesssense.backend.mapper.PositionMapper;
+import com.chesssense.backend.repository.CategoryRepository;
+import com.chesssense.backend.repository.PositionRepository;
+import com.chesssense.backend.repository.SessionPositionRepository;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class PositionService {
+
+    private final PositionRepository positions;
+    private final CategoryRepository categories;
+    private final SessionPositionRepository sessionPositions;
+
+    public PositionService(PositionRepository positions, CategoryRepository categories,
+                           SessionPositionRepository sessionPositions) {
+        this.positions = positions;
+        this.categories = categories;
+        this.sessionPositions = sessionPositions;
+    }
+
+    // ---- player view: never contains reference data
+
+    public List<PositionPlayResponse> listForPlay() {
+        return positions.findAll().stream().map(PositionMapper::toPlay).toList();
+    }
+
+    public PositionPlayResponse getForPlay(Long id) {
+        return PositionMapper.toPlay(get(id));
+    }
+
+    // ---- administrator view
+
+    public List<PositionAdminResponse> listForAdmin() {
+        return positions.findAll().stream().map(PositionMapper::toAdmin).toList();
+    }
+
+    public PositionAdminResponse getForAdmin(Long id) {
+        return PositionMapper.toAdmin(get(id));
+    }
+
+    @Transactional
+    public PositionAdminResponse create(PositionRequest request) {
+        String fen = request.fen().trim();
+        if (positions.existsByFen(fen)) {
+            throw new ConflictException("A position with this FEN already exists");
+        }
+        Position position = new Position();
+        apply(position, request, fen);
+        return PositionMapper.toAdmin(positions.save(position));
+    }
+
+    @Transactional
+    public PositionAdminResponse update(Long id, PositionRequest request) {
+        Position position = get(id);
+        String fen = request.fen().trim();
+        if (positions.existsByFenAndIdNot(fen, id)) {
+            throw new ConflictException("A position with this FEN already exists");
+        }
+        apply(position, request, fen);
+        return PositionMapper.toAdmin(positions.save(position));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Position position = get(id);
+        if (sessionPositions.existsByPositionId(id)) {
+            throw new ConflictException("Position is part of training sessions and cannot be deleted");
+        }
+        positions.delete(position);
+    }
+
+    private void apply(Position position, PositionRequest request, String fen) {
+        position.setFen(fen);
+        position.setDifficulty(request.difficulty());
+        position.setGamePhase(request.gamePhase());
+        position.setCorrectVerdict(request.correctVerdict());
+        position.setExplanation(request.explanation().trim());
+        position.setCategories(resolveCategories(request.categoryIds()));
+    }
+
+    private Set<Category> resolveCategories(Set<Long> ids) {
+        List<Category> found = categories.findAllById(ids);
+        if (found.size() != ids.size()) {
+            throw new BadRequestException("One or more category ids do not exist");
+        }
+        return new HashSet<>(found);
+    }
+
+    private Position get(Long id) {
+        return positions.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Position " + id + " not found"));
+    }
+}
