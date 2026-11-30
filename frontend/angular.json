@@ -20,21 +20,20 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
-             {
-              "glob": "**/*",
-             "input": "public"
-           },
-           {
-             "glob": "pieces/standard.svg",
-             "input": "node_modules/cm-chessboard/assets",
-              "output": "/assets/cm-chessboard/"
-             }
-             ],
-             
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "pieces/standard.svg",
+                "input": "node_modules/cm-chessboard/assets",
+                "output": "/assets/cm-chessboard/"
+              }
+            ],
             "styles": [
-                "node_modules/cm-chessboard/assets/chessboard.css",
-                 "src/styles.css"
-                       ]
+              "node_modules/cm-chessboard/assets/chessboard.css",
+              "src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
@@ -70,7 +69,10 @@
               "buildTarget": "ChessSense:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

@@ -57,7 +57,7 @@ describe('SessionPageComponent', () => {
     fixture = TestBed.createComponent(SessionPageComponent);
     session = TestBed.inject(SessionService);
     TestBed.inject(HttpTestingController)
-      .expectOne('data/positions.json')
+      .expectOne('/api/positions')
       .flush([
         { id: 1, fen: START },
         { id: 2, fen: SECOND },
