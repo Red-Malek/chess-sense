@@ -9,4 +9,5 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
     Optional<Evaluation> findBySessionPositionId(Long sessionPositionId);
     boolean existsBySessionPositionId(Long sessionPositionId);
     List<Evaluation> findBySessionPositionTrainingSessionIdOrderBySessionPositionOrderIndexAsc(Long sessionId);
+    long countBySessionPositionTrainingSessionId(Long sessionId);
 }

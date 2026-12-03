@@ -25,6 +25,10 @@ public class Evaluation {
     @Column(nullable = false)
     private short confidence;
 
+    /** Optional: seconds the player spent on this position. */
+    @Column(name = "seconds_spent")
+    private Integer secondsSpent;
+
     @Column(name = "submitted_at", nullable = false, updatable = false)
     private Instant submittedAt;
 
@@ -49,6 +53,8 @@ public class Evaluation {
     public void setUserVerdict(Verdict userVerdict) { this.userVerdict = userVerdict; }
     public short getConfidence() { return confidence; }
     public void setConfidence(short confidence) { this.confidence = confidence; }
+    public Integer getSecondsSpent() { return secondsSpent; }
+    public void setSecondsSpent(Integer secondsSpent) { this.secondsSpent = secondsSpent; }
     public Instant getSubmittedAt() { return submittedAt; }
     public List<SubmittedLine> getLines() { return lines; }
 }
