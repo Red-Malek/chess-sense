@@ -4,6 +4,21 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SetupPageComponent } from './setup-page.component';
 
+const DIFFICULTIES = ['EASY', 'INTERMEDIATE', 'ADVANCED'];
+const PHASES = ['OPENING', 'MIDDLEGAME', 'ENDGAME'];
+const CATEGORY_NAMES = ['Tactical', 'Positional', 'Defensive', 'Technical'];
+
+/** Positions spread evenly over difficulty, phase and category, as the API would serve them. */
+function makePositions(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    fen: 'x',
+    difficulty: DIFFICULTIES[i % 3],
+    gamePhase: PHASES[Math.floor(i / 3) % 3],
+    categories: [{ id: (i % 4) + 1, name: CATEGORY_NAMES[i % 4], description: null }],
+  }));
+}
+
 describe('SetupPageComponent', () => {
   let fixture: ComponentFixture<SetupPageComponent>;
   let http: HttpTestingController;
@@ -26,9 +41,7 @@ describe('SetupPageComponent', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(SetupPageComponent);
     http = TestBed.inject(HttpTestingController);
-    http
-      .expectOne('data/positions.json')
-      .flush(Array.from({ length: positionCount }, (_, i) => ({ id: i + 1, fen: 'x' })));
+    http.expectOne('/api/positions').flush(makePositions(positionCount));
     await fixture.whenStable();
   }
 
@@ -70,6 +83,20 @@ describe('SetupPageComponent', () => {
     await setup(0);
     expect(el().querySelector<HTMLButtonElement>('.start')?.disabled).toBe(true);
     expect(text()).toContain('No positions match these filters.');
+  });
+
+  it('shows the real number of positions matching the difficulty filter', async () => {
+    await setup(30);
+    inputs('difficulty')[1].click(); // Easy: every third position
+    fixture.detectChanges();
+    expect(text()).toContain('10 matching positions available');
+  });
+
+  it('narrows the count when a category is switched off', async () => {
+    await setup(12); // three positions per category
+    el().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].click(); // Positional
+    fixture.detectChanges();
+    expect(text()).toContain('9 matching positions available');
   });
 
   it('navigates to the session with the chosen config', async () => {

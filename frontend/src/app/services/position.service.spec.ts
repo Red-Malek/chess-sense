@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { PositionService } from './position.service';
 
 describe('PositionService', () => {
@@ -17,24 +17,27 @@ describe('PositionService', () => {
 
   afterEach(() => http.verify());
 
-  it('loads positions from the JSON file', () => {
+  it('loads the positions from the API', () => {
     service.load();
     expect(service.loading()).toBe(true);
 
-    http.expectOne('data/positions.json').flush([{ id: 1, fen: 'test-fen' }]);
+    http.expectOne('/api/positions').flush([
+      { id: 1, fen: 'a', difficulty: 'EASY', gamePhase: 'OPENING', categories: [] },
+      { id: 2, fen: 'b', difficulty: 'ADVANCED', gamePhase: 'ENDGAME', categories: [] },
+    ]);
 
-    expect(service.positions()).toEqual([{ id: 1, fen: 'test-fen' }]);
+    expect(service.positions()).toHaveLength(2);
+    expect(service.positions()[1].fen).toBe('b');
     expect(service.loading()).toBe(false);
     expect(service.error()).toBeNull();
   });
 
-  it('sets an error when the request fails', () => {
+  it('reports an error when the request fails', () => {
     service.load();
-
-    http.expectOne('data/positions.json').flush('missing', { status: 404, statusText: 'Not Found' });
+    http.expectOne('/api/positions').flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(service.positions()).toEqual([]);
     expect(service.loading()).toBe(false);
-    expect(service.error()).not.toBeNull();
+    expect(service.error()).toBe('Could not load positions.');
   });
 });
