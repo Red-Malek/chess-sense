@@ -9,4 +9,5 @@ public interface SessionPositionRepository extends JpaRepository<SessionPosition
     List<SessionPosition> findByTrainingSessionIdOrderByOrderIndexAsc(Long trainingSessionId);
     Optional<SessionPosition> findByTrainingSessionIdAndOrderIndex(Long trainingSessionId, int orderIndex);
     boolean existsByPositionId(Long positionId);
+    long countByTrainingSessionId(Long trainingSessionId);
 }
