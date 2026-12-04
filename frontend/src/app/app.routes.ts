@@ -17,10 +17,21 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./setup-page/setup-page.component').then((m) => m.SetupPageComponent),
   },
+  { path: 'session', pathMatch: 'full', redirectTo: 'setup' },
   {
-    path: 'session',
+    path: 'session/:id',
     loadComponent: () =>
       import('./session-page/session-page.component').then((m) => m.SessionPageComponent),
+  },
+  {
+    path: 'session/:id/results',
+    loadComponent: () =>
+      import('./results-page/results-page.component').then((m) => m.ResultsPageComponent),
+  },
+  {
+    path: 'history',
+    loadComponent: () =>
+      import('./history-page/history-page.component').then((m) => m.HistoryPageComponent),
   },
   { path: 'progress', ...placeholder('Progress') },
   { path: 'guide', ...placeholder('Guide') },

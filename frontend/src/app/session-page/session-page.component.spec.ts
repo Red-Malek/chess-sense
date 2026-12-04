@@ -1,10 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { BoardViewComponent } from '../board-view/board-view.component';
-import { SessionService } from '../services/session.service';
+import {
+  EvaluationResult,
+  SessionPositionView,
+  SessionSummary,
+} from '../models/session.model';
 import { SessionPageComponent } from './session-page.component';
 
 /** Stands in for the real board so the tests do not need to render SVG. */
@@ -18,19 +24,72 @@ class BoardStubComponent {
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SECOND = '8/8/8/8/8/5k2/8/K1N5 w - - 0 1';
 
-describe('SessionPageComponent', () => {
-  let fixture: ComponentFixture<SessionPageComponent>;
-  let session: SessionService;
+const SESSION: SessionSummary = {
+  id: 7,
+  status: 'IN_PROGRESS',
+  requestedPositionCount: 2,
+  positionCount: 2,
+  answeredCount: 0,
+  createdAt: '2026-01-01T10:00:00Z',
+  completedAt: null,
+};
 
-  const el = () => fixture.nativeElement as HTMLElement;
+const view = (index: number): SessionPositionView => ({
+  sessionPositionId: 100 + index,
+  orderIndex: index,
+  total: 2,
+  answered: false,
+  position: {
+    id: index + 1,
+    fen: index === 0 ? START : SECOND,
+    difficulty: 'EASY',
+    gamePhase: 'OPENING',
+    categories: [],
+  },
+});
+
+const evaluation = (index: number, over: Partial<EvaluationResult> = {}): EvaluationResult => ({
+  id: index + 1,
+  sessionPositionId: 100 + index,
+  orderIndex: index,
+  positionId: index + 1,
+  userVerdict: 'WHITE_BETTER',
+  confidence: 80,
+  secondsSpent: 5,
+  submittedAt: '2026-01-01T10:01:00Z',
+  correctVerdict: 'EQUAL',
+  correct: false,
+  explanation: 'Material is level.',
+  sessionCompleted: false,
+  ...over,
+});
+
+describe('SessionPageComponent', () => {
+  let http: HttpTestingController;
+  let harness: RouterTestingHarness;
+
+  const el = () => harness.routeNativeElement as HTMLElement;
   const text = () => el().textContent ?? '';
   const board = () =>
-    fixture.debugElement.query(By.directive(BoardStubComponent))
+    harness.fixture.debugElement.query(By.directive(BoardStubComponent))
       .componentInstance as BoardStubComponent;
   const button = (label: string) =>
     Array.from(el().querySelectorAll('button')).find((b) =>
       (b.textContent ?? '').includes(label),
     ) as HTMLButtonElement;
+  const settle = async () => {
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+  };
+
+  /** Opens /session/7 and answers the three requests the page makes. */
+  async function open(answered: EvaluationResult[] = [], firstIndex = 0, summary = SESSION) {
+    await harness.navigateByUrl('/session/7', SessionPageComponent);
+    http.expectOne('/api/sessions/7').flush(summary);
+    http.expectOne('/api/sessions/7/evaluations').flush(answered);
+    http.expectOne(`/api/sessions/7/positions/${firstIndex}`).flush(view(firstIndex));
+    await settle();
+  }
 
   /** Chooses "White is better" at 80% and presses "Lock answer". */
   async function lockAnswer() {
@@ -39,33 +98,33 @@ describe('SessionPageComponent', () => {
     range.value = '80';
     range.dispatchEvent(new Event('input'));
     range.click();
-    await fixture.whenStable();
+    await settle();
     button('Lock answer').click();
-    await fixture.whenStable();
+    await settle();
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SessionPageComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'session/:id', component: SessionPageComponent }]),
+      ],
     })
       .overrideComponent(SessionPageComponent, {
         remove: { imports: [BoardViewComponent] },
         add: { imports: [BoardStubComponent] },
       })
       .compileComponents();
-    fixture = TestBed.createComponent(SessionPageComponent);
-    session = TestBed.inject(SessionService);
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/positions')
-      .flush([
-        { id: 1, fen: START },
-        { id: 2, fen: SECOND },
-      ]);
-    await fixture.whenStable();
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
   });
 
-  it('starts by asking for an evaluation of the first position', () => {
+  afterEach(() => http.verify());
+
+  it('starts by asking for an evaluation of the first position', async () => {
+    await open();
     expect(board().fen()).toBe(START);
     expect(board().interactive()).toBe(false);
     expect(text()).toContain('Evaluate this position');
@@ -75,67 +134,118 @@ describe('SessionPageComponent', () => {
     expect(button('Next').disabled).toBe(true);
   });
 
-  it('locking the answer unlocks the board without recording anything yet', async () => {
+  it('resumes at the first unanswered position', async () => {
+    await open([evaluation(0)], 1, { ...SESSION, answeredCount: 1 });
+    expect(text()).toContain('Position 2 of 2');
+    expect(board().fen()).toBe(SECOND);
+  });
+
+  it('shows an error for a malformed session id', async () => {
+    await harness.navigateByUrl('/session/abc', SessionPageComponent);
+    await settle();
+    expect(text()).toContain('Session not found.');
+  });
+
+  it('locking the answer unlocks the board and sends nothing to the server yet', async () => {
+    await open();
     await lockAnswer();
     expect(text()).toContain('Now prove it');
     expect(text()).toContain('White is better');
     expect(text()).toContain('80%');
     expect(board().interactive()).toBe(true);
-    expect(session.answerCount()).toBe(0);
     expect(button('Submit evaluation').disabled).toBe(true);
     expect(button('Next').disabled).toBe(true);
+    expect(text()).not.toContain('Material is level.');
+    http.expectNone('/api/session-positions/100/evaluation');
   });
 
   it('accepts legal moves, rejects illegal ones and lists the line', async () => {
+    await open();
     await lockAnswer();
     expect(board().tryMove()('a1', 'a5')).toBe(false);
     expect(board().tryMove()('e2', 'e4')).toBe(true);
-    await fixture.whenStable();
+    await settle();
     expect(board().fen()).toContain('4P3');
     expect(text()).toContain('e4');
     expect(button('Submit evaluation').disabled).toBe(false);
   });
 
-  it('submits the answer together with the line and allows moving on', async () => {
+  it('submits the answer, reveals the reference and allows moving on', async () => {
+    await open();
     await lockAnswer();
     board().tryMove()('e2', 'e4');
-    await fixture.whenStable();
+    await settle();
     button('Submit evaluation').click();
-    await fixture.whenStable();
+
+    const req = http.expectOne('/api/session-positions/100/evaluation');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(
+      expect.objectContaining({ verdict: 'WHITE_BETTER', confidence: 80 }),
+    );
+    req.flush(evaluation(0));
+    await settle();
 
     expect(text()).toContain('Evaluation recorded');
+    expect(text()).toContain('Not quite');
+    expect(text()).toContain('Reference answer: Equal');
+    expect(text()).toContain('Material is level.');
     expect(board().interactive()).toBe(false);
-    expect(session.answerCount()).toBe(1);
-    expect(session.lineFor(1)?.moves.map((m) => m.san)).toEqual(['e4']);
-    expect(session.lineFor(1)?.startFen).toBe(START);
+    expect(board().fen()).toContain('4P3');
 
     button('Next').click();
-    await fixture.whenStable();
+    http.expectOne('/api/sessions/7/positions/1').flush(view(1));
+    await settle();
     expect(text()).toContain('Position 2 of 2');
     expect(text()).toContain('Evaluate this position');
     expect(board().fen()).toBe(SECOND);
   });
 
-  it('records the answer without a line when the proof is skipped', async () => {
+  it('submits without a line when the proof is skipped', async () => {
+    await open();
     await lockAnswer();
     button('Skip proof').click();
-    await fixture.whenStable();
-    expect(session.answerCount()).toBe(1);
-    expect(session.lineFor(1)).toBeUndefined();
+    http.expectOne('/api/session-positions/100/evaluation').flush(evaluation(0));
+    await settle();
     expect(text()).toContain('No line was entered for this position.');
   });
 
+  it('keeps the proof stage and shows a message when the submission fails', async () => {
+    await open();
+    await lockAnswer();
+    button('Skip proof').click();
+    http
+      .expectOne('/api/session-positions/100/evaluation')
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
+
+    expect(text()).toContain('Could not submit your answer');
+    expect(text()).toContain('Now prove it');
+    expect(button('Skip proof').disabled).toBe(false);
+  });
+
+  it('offers the results once the last answer completes the session', async () => {
+    await open();
+    await lockAnswer();
+    button('Skip proof').click();
+    http
+      .expectOne('/api/session-positions/100/evaluation')
+      .flush(evaluation(0, { sessionCompleted: true }));
+    await settle();
+    expect(text()).toContain('See results');
+  });
+
   it('undo and reset take moves back', async () => {
+    await open();
     await lockAnswer();
     board().tryMove()('e2', 'e4');
     board().tryMove()('e7', 'e5');
-    await fixture.whenStable();
+    await settle();
     button('Undo').click();
-    await fixture.whenStable();
+    await settle();
     expect(board().fen()).toContain('4P3');
     expect(board().fen()).not.toContain('4p3');
     button('Reset').click();
-    await fixture.whenStable();
+    await settle();
     expect(board().fen().split(' ')[0]).toBe(START.split(' ')[0]);
     expect(button('Submit evaluation').disabled).toBe(true);
   });

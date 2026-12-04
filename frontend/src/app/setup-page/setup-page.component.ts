@@ -1,5 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { SessionCreateRequest } from '../models/session.model';
+import { problemDetail } from '../services/problem-detail';
+import { TrainingSessionService } from '../services/training-session.service';
 import { CategoryPickerComponent } from './category-picker/category-picker.component';
 import {
   SegmentedGroupComponent,
@@ -12,7 +15,6 @@ import {
   Difficulty,
   GamePhase,
   LENGTH_OPTIONS,
-  SetupConfig,
 } from './setup-config.model';
 
 const DIFFICULTY_OPTIONS: SegmentedOption<Difficulty>[] = [
@@ -51,6 +53,7 @@ const LABELS: Record<string, string> = {
 export class SetupPageComponent {
   private readonly router = inject(Router);
   private readonly availability = inject(SetupAvailability);
+  private readonly sessions = inject(TrainingSessionService);
 
   protected readonly difficultyOptions = DIFFICULTY_OPTIONS;
   protected readonly phaseOptions = PHASE_OPTIONS;
@@ -59,6 +62,9 @@ export class SetupPageComponent {
   protected readonly difficulty = signal<Difficulty>('ALL');
   protected readonly phase = signal<GamePhase>('ALL');
   private readonly requestedLength = signal(10);
+
+  protected readonly starting = signal(false);
+  protected readonly startError = signal<string | null>(null);
 
   protected readonly matchCount = computed(() =>
     this.availability.countMatching({
@@ -153,20 +159,30 @@ export class SetupPageComponent {
     this.requestedLength.set(value);
   }
 
+  /** Creates the session on the server and opens it. The server picks and orders the positions. */
   protected start(): void {
-    if (!this.canStart()) return;
-    const config: SetupConfig = {
-      categories: this.categories(),
-      difficulty: this.difficulty(),
-      phase: this.phase(),
-      length: this.sessionLength(),
-    };
-    void this.router.navigate(['/session'], {
-      queryParams: {
-        categories: config.categories.join(','),
-        difficulty: config.difficulty,
-        phase: config.phase,
-        length: config.length,
+    if (!this.canStart() || this.starting()) return;
+    this.starting.set(true);
+    this.startError.set(null);
+
+    const categories = this.categories();
+    const difficulty = this.difficulty();
+    const phase = this.phase();
+    const request: SessionCreateRequest = { count: this.sessionLength() };
+    if (categories.length < ALL_CATEGORIES.length) {
+      request.categoryIds = this.availability.categoryIdsFor(categories);
+    }
+    if (difficulty !== 'ALL') request.difficulty = difficulty;
+    if (phase !== 'ALL') request.gamePhase = phase;
+
+    this.sessions.create(request).subscribe({
+      next: (session) => {
+        this.starting.set(false);
+        void this.router.navigate(['/session', session.id]);
+      },
+      error: (err: unknown) => {
+        this.starting.set(false);
+        this.startError.set(problemDetail(err) ?? 'Could not start the session. Try again.');
       },
     });
   }

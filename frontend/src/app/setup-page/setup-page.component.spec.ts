@@ -19,6 +19,16 @@ function makePositions(count: number) {
   }));
 }
 
+const CREATED = {
+  id: 42,
+  status: 'IN_PROGRESS',
+  requestedPositionCount: 5,
+  positionCount: 5,
+  answeredCount: 0,
+  createdAt: '2026-01-01T10:00:00Z',
+  completedAt: null,
+};
+
 describe('SetupPageComponent', () => {
   let fixture: ComponentFixture<SetupPageComponent>;
   let http: HttpTestingController;
@@ -28,6 +38,7 @@ describe('SetupPageComponent', () => {
   const text = () => el().textContent ?? '';
   const inputs = (name: string) =>
     Array.from(el().querySelectorAll<HTMLInputElement>(`input[name="${name}"]`));
+  const start = () => el().querySelector<HTMLButtonElement>('.start');
 
   async function setup(positionCount: number) {
     navigate = vi.fn().mockResolvedValue(true);
@@ -76,12 +87,12 @@ describe('SetupPageComponent', () => {
     await setup(3);
     expect(inputs('length').every((r) => r.disabled)).toBe(true);
     expect(text()).toContain('3 positions');
-    expect(el().querySelector<HTMLButtonElement>('.start')?.disabled).toBe(false);
+    expect(start()?.disabled).toBe(false);
   });
 
   it('blocks Start when nothing matches', async () => {
     await setup(0);
-    expect(el().querySelector<HTMLButtonElement>('.start')?.disabled).toBe(true);
+    expect(start()?.disabled).toBe(true);
     expect(text()).toContain('No positions match these filters.');
   });
 
@@ -99,19 +110,45 @@ describe('SetupPageComponent', () => {
     expect(text()).toContain('9 matching positions available');
   });
 
-  it('navigates to the session with the chosen config', async () => {
+  it('creates the session on the server and opens it', async () => {
     await setup(30);
-    inputs('difficulty')[2].click();
-    inputs('length')[0].click();
+    inputs('difficulty')[2].click(); // Intermediate
+    inputs('length')[0].click(); // 5
     fixture.detectChanges();
-    el().querySelector<HTMLButtonElement>('.start')?.click();
-    expect(navigate).toHaveBeenCalledWith(['/session'], {
-      queryParams: {
-        categories: 'TACTICAL,POSITIONAL,DEFENSIVE,TECHNICAL',
-        difficulty: 'INTERMEDIATE',
-        phase: 'ALL',
-        length: 5,
-      },
-    });
+    start()?.click();
+
+    const req = http.expectOne('/api/sessions');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ count: 5, difficulty: 'INTERMEDIATE' });
+    req.flush(CREATED);
+
+    expect(navigate).toHaveBeenCalledWith(['/session', 42]);
+  });
+
+  it('sends the ids of the selected categories only when some are switched off', async () => {
+    await setup(12);
+    el().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1].click(); // Positional off
+    fixture.detectChanges();
+    start()?.click();
+
+    const req = http.expectOne('/api/sessions');
+    expect(req.request.body.categoryIds).toEqual([1, 3, 4]);
+    req.flush(CREATED);
+  });
+
+  it('shows the server message and stays on the page when the session cannot be created', async () => {
+    await setup(30);
+    start()?.click();
+    http
+      .expectOne('/api/sessions')
+      .flush(
+        { title: 'Bad request', detail: 'Requested 10 positions but only 3 match the selected filters' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+
+    expect(text()).toContain('only 3 match');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(start()?.disabled).toBe(false);
   });
 });

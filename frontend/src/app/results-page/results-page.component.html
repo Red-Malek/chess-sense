@@ -1,0 +1,87 @@
+<main class="page">
+  @if (invalidId()) {
+    <p class="status status-error">Session not found.</p>
+  } @else if (training.loading()) {
+    <p class="status">Loading results…</p>
+  } @else if (training.error(); as message) {
+    <p class="status status-error">{{ message }}</p>
+  } @else if (training.session(); as session) {
+    <header class="head">
+      <h1>Session results</h1>
+      @if (session.status !== 'COMPLETED') {
+        <p class="note">
+          This session is not finished ({{ session.answeredCount }} of {{ session.positionCount }}
+          answered).
+          <a [routerLink]="['/session', session.id]">Continue</a>
+        </p>
+      }
+    </header>
+
+    @let s = summary();
+    <section class="stats" aria-label="Summary">
+      <div class="stat">
+        <span class="stat-label">Score</span>
+        <span class="stat-value">{{ s.correct }} / {{ s.total }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Accuracy</span>
+        <span class="stat-value">{{ s.accuracy }}%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Average confidence</span>
+        <span class="stat-value">{{ s.averageConfidence }}%</span>
+      </div>
+    </section>
+
+    @if (calibrationText(); as text) {
+      <p class="calibration">{{ text }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Your answer</th>
+            <th>Confidence</th>
+            <th>Reference</th>
+            <th>Result</th>
+            <th>Time</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of training.resultList(); track r.id) {
+            <tr>
+              <td>{{ r.orderIndex + 1 }}</td>
+              <td>{{ r.userVerdict | verdictLabel }}</td>
+              <td>{{ r.confidence }}%</td>
+              <td>{{ r.correctVerdict | verdictLabel }}</td>
+              <td [class.ok]="r.correct" [class.bad]="!r.correct">
+                {{ r.correct ? 'Correct' : 'Incorrect' }}
+              </td>
+              <td>
+                @if (r.secondsSpent !== null) {
+                  {{ r.secondsSpent | clock }}
+                } @else {
+                  —
+                }
+              </td>
+              <td>
+                <details>
+                  <summary>Explanation</summary>
+                  <p class="why">{{ r.explanation }}</p>
+                </details>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="links" aria-label="Next steps">
+      <a class="btn btn-primary" routerLink="/setup">New session</a>
+      <a class="btn" routerLink="/history">History</a>
+    </nav>
+  }
+</main>

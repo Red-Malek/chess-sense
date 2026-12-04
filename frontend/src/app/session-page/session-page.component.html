@@ -1,9 +1,11 @@
 <main class="session">
-  @if (positionService.loading()) {
-    <p class="status">Loading positions…</p>
-  } @else if (positionService.error()) {
-    <p class="status status-error">{{ positionService.error() }}</p>
-  } @else if (currentPosition(); as position) {
+  @if (invalidId()) {
+    <p class="status status-error">Session not found.</p>
+  } @else if (training.loading()) {
+    <p class="status">Loading session…</p>
+  } @else if (training.error(); as message) {
+    <p class="status status-error">{{ message }}</p>
+  } @else if (training.current(); as view) {
     <div class="layout">
       <section class="board-col" aria-label="Chess position">
         <app-board-view
@@ -23,7 +25,7 @@
             {{ timeShown() | clock }}
           </span>
           <span class="progress">
-            Position {{ currentIndex() + 1 }} of {{ positionService.positions().length }}
+            Position {{ view.orderIndex + 1 }} of {{ training.total() }}
           </span>
         </div>
 
@@ -31,7 +33,7 @@
 
         @if (shownAnswer(); as answer) {
           <p class="chip">
-            You said <strong>{{ verdictLabel(answer) }}</strong> at
+            You said <strong>{{ answer.verdict | verdictLabel }}</strong> at
             <strong>{{ answer.confidence }}%</strong>
           </p>
         }
@@ -39,9 +41,9 @@
         @switch (stage()) {
           @case ('evaluating') {
             <app-verdict-form
-              [positionId]="position.id"
+              [positionId]="view.sessionPositionId"
               submitLabel="Lock answer"
-              (answered)="lock($event, position)"
+              (answered)="lock($event, view)"
             />
           }
           @case ('proving') {
@@ -60,10 +62,20 @@
                 Reset
               </button>
             </div>
-            <button type="button" class="primary" (click)="submit(true)" [disabled]="lineMoves().length === 0">
+            @if (training.submitError(); as message) {
+              <p class="submit-error" role="alert">{{ message }}</p>
+            }
+            <button
+              type="button"
+              class="primary"
+              (click)="submit(true)"
+              [disabled]="lineMoves().length === 0 || training.submitting()"
+            >
               Submit evaluation
             </button>
-            <button type="button" class="link" (click)="submit(false)">Skip proof</button>
+            <button type="button" class="link" (click)="submit(false)" [disabled]="training.submitting()">
+              Skip proof
+            </button>
           }
           @case ('submitted') {
             <app-move-list
@@ -72,10 +84,25 @@
               [blackFirst]="numbering().blackFirst"
               emptyText="No line was entered for this position."
             />
-            <p class="note">
-              Your evaluation is recorded. The reference answer and explanation will appear here
-              once sessions are connected to the server.
-            </p>
+            @if (training.currentResult(); as result) {
+              <section
+                class="reference"
+                [class.right]="result.correct"
+                [class.wrong]="!result.correct"
+                aria-live="polite"
+              >
+                <p class="reference-verdict">
+                  <strong>{{ result.correct ? 'Correct' : 'Not quite' }}</strong>
+                  · Reference answer: {{ result.correctVerdict | verdictLabel }}
+                </p>
+                <p class="reference-text">{{ result.explanation }}</p>
+              </section>
+            }
+            @if (training.session(); as session) {
+              @if (session.status === 'COMPLETED') {
+                <a class="primary" [routerLink]="['/session', session.id, 'results']">See results</a>
+              }
+            }
           }
         }
 
@@ -87,5 +114,7 @@
         </nav>
       </aside>
     </div>
+  } @else {
+    <p class="status">Loading position…</p>
   }
 </main>
