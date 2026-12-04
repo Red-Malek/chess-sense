@@ -1,19 +1,20 @@
 package com.chesssense.backend.service;
 
-import com.chesssense.backend.entity.Role;
 import com.chesssense.backend.entity.User;
+import com.chesssense.backend.exception.UnauthorizedException;
 import com.chesssense.backend.repository.UserRepository;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * TEMPORARY (M3): returns a fixed development player, created on first use.
- * It has no usable password. Replace with the authenticated user in M5 (task 5.x).
+ * The user behind the current request, taken from the validated JWT in the security context
+ * (its subject is the user id). Never from ids sent by the client.
  */
 @Component
 public class CurrentUserProvider {
-
-    static final String DEV_EMAIL = "dev-player@chesssense.local";
 
     private final UserRepository users;
 
@@ -21,15 +22,18 @@ public class CurrentUserProvider {
         this.users = users;
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public User current() {
-        return users.findByEmailIgnoreCase(DEV_EMAIL).orElseGet(() -> {
-            User user = new User();
-            user.setUsername("dev-player");
-            user.setEmail(DEV_EMAIL);
-            user.setPasswordHash("!disabled");
-            user.setRole(Role.PLAYER);
-            return users.save(user);
-        });
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            throw new UnauthorizedException("Authentication required");
+        }
+        long id;
+        try {
+            id = Long.parseLong(auth.getName());
+        } catch (NumberFormatException e) {
+            throw new UnauthorizedException("Invalid token subject");
+        }
+        return users.findById(id).orElseThrow(() -> new UnauthorizedException("This account no longer exists"));
     }
 }

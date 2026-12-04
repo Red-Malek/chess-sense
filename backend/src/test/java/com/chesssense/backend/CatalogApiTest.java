@@ -1,5 +1,7 @@
 package com.chesssense.backend;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,13 +25,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-/** End-to-end tests of the category and position endpoints against a real PostgreSQL. */
+/** End-to-end tests of the category and position endpoints against a real PostgreSQL, as an administrator. */
 @SpringBootTest(properties = "POSTGRES_PASSWORD=unused-in-tests")
 @Import(TestcontainersConfiguration.class)
 @Transactional
@@ -47,7 +50,11 @@ class CatalogApiTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(wac).build();
+        // every request runs through the real security filter chain as an administrator
+        mvc = MockMvcBuilders.webAppContextSetup(wac)
+            .apply(springSecurity())
+            .defaultRequest(get("/").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+            .build();
     }
 
     // ------------------------------------------------------------ helpers

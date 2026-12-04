@@ -1,31 +1,100 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from '../models/auth.model';
 
-const DEV_FLAG = 'chesssense.devLoggedIn';
+export const AUTH_STORAGE_KEY = 'chesssense.auth';
+
+interface StoredAuth {
+  token: string;
+  expiresAt: string;
+  user: AuthUser;
+}
 
 /**
- * Stub: ChessSense has no authentication yet. This only answers "is someone logged in?" so the
- * navbar and home page can render both states. Until a real auth flow exists, set
- * `localStorage['chesssense.devLoggedIn'] = '1'` and reload to preview the logged-in UI.
+ * Who is signed in. The backend issues a signed JWT; this service keeps it (and the profile)
+ * in localStorage so a reload stays signed in until the token expires. The token is only a
+ * credential: every authorization decision is made again by the backend.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthStateService {
-  private readonly _loggedIn = signal(AuthStateService.readFlag());
-  readonly loggedIn = this._loggedIn.asReadonly();
+  private readonly http = inject(HttpClient);
+  private readonly state = signal<StoredAuth | null>(AuthStateService.restore());
+
+  readonly user = computed(() => this.state()?.user ?? null);
+  readonly loggedIn = computed(() => this.state() !== null);
+  readonly isAdmin = computed(() => this.state()?.user.role === 'ADMIN');
+
+  /** The bearer token, or null when signed out or expired. */
+  token(): string | null {
+    const current = this.state();
+    if (!current) return null;
+    if (AuthStateService.expired(current)) {
+      this.signOut();
+      return null;
+    }
+    return current.token;
+  }
+
+  login(request: LoginRequest): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>('/api/auth/login', request).pipe(tap((r) => this.accept(r)));
+  }
+
+  register(request: RegisterRequest): Observable<AuthResponse> {
+    return this.http
+      .post<AuthResponse>('/api/auth/register', request)
+      .pipe(tap((r) => this.accept(r)));
+  }
+
+  /** Reloads the profile from the server, e.g. after it was edited. */
+  refreshProfile(): Observable<AuthUser> {
+    return this.http.get<AuthUser>('/api/auth/me').pipe(tap((user) => this.updateUser(user)));
+  }
+
+  updateUser(user: AuthUser): void {
+    const current = this.state();
+    if (!current) return;
+    this.save({ ...current, user });
+  }
 
   signOut(): void {
     try {
-      localStorage.removeItem(DEV_FLAG);
+      localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
       // storage unavailable; the in-memory state below is enough
     }
-    this._loggedIn.set(false);
+    this.state.set(null);
   }
 
-  private static readFlag(): boolean {
+  private accept(response: AuthResponse): void {
+    this.save({ token: response.accessToken, expiresAt: response.expiresAt, user: response.user });
+  }
+
+  private save(auth: StoredAuth): void {
     try {
-      return localStorage.getItem(DEV_FLAG) === '1';
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
     } catch {
-      return false;
+      // private mode: stay signed in for this page only
+    }
+    this.state.set(auth);
+  }
+
+  private static expired(auth: StoredAuth): boolean {
+    return !(Date.parse(auth.expiresAt) > Date.now());
+  }
+
+  private static restore(): StoredAuth | null {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as StoredAuth;
+      if (!parsed?.token || !parsed.user || AuthStateService.expired(parsed)) {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
     }
   }
 }

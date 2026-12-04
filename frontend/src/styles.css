@@ -47,3 +47,116 @@ p {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
+
+/* ---------- account pages (sign in, sign up, profile) ---------- */
+
+.auth-page {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+.auth-card {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.auth-card h1 {
+  font-size: 1.5rem;
+}
+
+.auth-card h2 {
+  font-size: 1.1rem;
+}
+
+.auth-sub,
+.auth-switch {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.auth-switch a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.field input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.field-error,
+.auth-error {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.auth-ok {
+  color: var(--accent-strong);
+}
+
+.auth-submit {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-signout {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.profile-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.profile-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profile-facts dt {
+  color: var(--muted);
+}
+
+.profile-facts dd {
+  margin: 0;
+  font-weight: 600;
+}

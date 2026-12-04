@@ -1,10 +1,14 @@
 package com.chesssense.backend;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.chesssense.backend.entity.User;
+import com.chesssense.backend.repository.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -34,21 +39,30 @@ class ReferenceLineFlowApiTest {
     private static final String FEN_PREFIX = "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - ";
 
     @Autowired WebApplicationContext wac;
+    @Autowired UserRepository users;
 
     MockMvc mvc;
+    User player;
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(wac).build();
+        mvc = MockMvcBuilders.webAppContextSetup(wac).apply(springSecurity()).build();
+        int n = SEQ.incrementAndGet();
+        User u = new User();
+        u.setUsername("flowplayer" + n);
+        u.setEmail("flowplayer" + n + "@example.com");
+        u.setPasswordHash("unused");
+        player = users.saveAndFlush(u);
     }
 
-    /** Hook for authentication in later patches: every player request goes through here. */
+    /** A request authenticated as the test player (JWT subject = user id). */
     protected MockHttpServletRequestBuilder asPlayer(MockHttpServletRequestBuilder request) {
-        return request;
+        return request.with(jwt().jwt(j -> j.subject(String.valueOf(player.getId())))
+            .authorities(new SimpleGrantedAuthority("ROLE_PLAYER")));
     }
 
     protected MockHttpServletRequestBuilder asAdmin(MockHttpServletRequestBuilder request) {
-        return request;
+        return request.with(jwt().jwt(j -> j.subject("0")).authorities(new SimpleGrantedAuthority("ROLE_ADMIN")));
     }
 
     private static long id(MvcResult result, String path) throws Exception {

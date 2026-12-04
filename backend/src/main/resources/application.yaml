@@ -22,3 +22,17 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger
+
+chesssense:
+  security:
+    jwt:
+      # HS256 signing key, at least 32 bytes. Required: there is deliberately no default.
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:chesssense}
+      audience: ${JWT_AUDIENCE:chesssense-web}
+      ttl: ${JWT_TTL:PT8H}
+    # Optional first administrator, created (or promoted) at startup when both values are set.
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
+      username: ${ADMIN_USERNAME:admin}

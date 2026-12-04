@@ -20,17 +20,17 @@ describe('HomePageComponent', () => {
     await fixture.whenStable();
   }
 
-  it('offers a free session and Sign Up when logged out', async () => {
+  it('offers account creation and Sign In when logged out', async () => {
     await create(false);
-    expect(text()).toContain('Try a session');
-    expect(text()).toContain('Sign Up');
+    expect(text()).toContain('Create an account');
+    expect(text()).toContain('Sign In');
     expect(text()).toContain('Solve positions to see your stats');
   });
 
   it('offers Start Training and View Progress when logged in', async () => {
     await create(true);
     expect(text()).toContain('View Progress');
-    expect(text()).not.toContain('Try a session');
+    expect(text()).not.toContain('Create an account');
   });
 
   it('shows real session stats only when logged in with answers', async () => {
