@@ -29,6 +29,17 @@ export class SetupAvailability {
   countMatching(filters: SetupFilters): number {
     return this.positionService.positions().filter((p) => matches(p, filters)).length;
   }
+
+  /** Database ids of the selected categories, taken from the loaded positions, ascending. */
+  categoryIdsFor(selected: readonly Category[]): number[] {
+    const ids = new Set<number>();
+    for (const position of this.positionService.positions()) {
+      for (const category of position.categories) {
+        if (selected.includes(category.name.toUpperCase() as Category)) ids.add(category.id);
+      }
+    }
+    return [...ids].sort((a, b) => a - b);
+  }
 }
 
 function matches(position: CatalogPosition, filters: SetupFilters): boolean {

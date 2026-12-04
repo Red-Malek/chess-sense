@@ -1,54 +1,59 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BoardViewComponent } from '../board-view/board-view.component';
 import { Answer } from '../models/answer.model';
-import { ChessPosition } from '../models/chess-position.model';
+import { SessionPositionView } from '../models/session.model';
+import { Verdict } from '../models/verdict.model';
 import { MoveListComponent } from '../move-list/move-list.component';
 import { ClockPipe } from '../pipes/clock.pipe';
-import { PositionService } from '../services/position.service';
-import { SessionService } from '../services/session.service';
+import { VerdictLabelPipe } from '../pipes/verdict-label.pipe';
+import { TrainingSessionService } from '../services/training-session.service';
 import { VerdictFormComponent } from '../verdict-form/verdict-form.component';
 import { CalculationLine, moveNumberInfo } from './calculation-line';
 
-/** evaluating: choose a verdict; proving: enter a line; submitted: recorded, read-only. */
+/** evaluating: choose a verdict; proving: enter a line; submitted: recorded, reference shown. */
 type Stage = 'evaluating' | 'proving' | 'submitted';
 
-const VERDICT_LABELS: Record<string, string> = {
-  WHITE_BETTER: 'White is better',
-  EQUAL: 'Equal',
-  BLACK_BETTER: 'Black is better',
-};
+interface ShownAnswer {
+  verdict: Verdict;
+  confidence: number;
+}
 
 @Component({
-  imports: [BoardViewComponent, VerdictFormComponent, MoveListComponent, ClockPipe],
+  imports: [
+    BoardViewComponent,
+    VerdictFormComponent,
+    MoveListComponent,
+    ClockPipe,
+    VerdictLabelPipe,
+    RouterLink,
+  ],
   selector: 'app-session-page',
   styleUrl: './session-page.component.css',
   templateUrl: './session-page.component.html',
 })
 export class SessionPageComponent {
-  protected readonly positionService = inject(PositionService);
-  private readonly sessionService = inject(SessionService);
+  protected readonly training = inject(TrainingSessionService);
+  private readonly route = inject(ActivatedRoute);
 
-  protected readonly currentIndex = signal(0);
-  protected readonly currentPosition = computed<ChessPosition | undefined>(
-    () => this.positionService.positions()[this.currentIndex()],
-  );
+  protected readonly invalidId = signal(false);
 
   /** The answer locked in for the current position, before it is submitted. */
   private readonly lockedAnswer = signal<Answer | null>(null);
   private readonly line = signal<CalculationLine | null>(null);
 
-  private readonly savedAnswer = computed(() =>
-    this.sessionService.answers().find((a) => a.positionId === this.currentPosition()?.id),
-  );
-  private readonly savedLine = computed(() => {
-    const position = this.currentPosition();
-    return position ? this.sessionService.lineFor(position.id) : undefined;
-  });
+  private readonly savedLine = computed(() => this.training.lines()[this.training.currentIndex()]);
 
   protected readonly stage = computed<Stage>(() =>
-    this.savedAnswer() ? 'submitted' : this.lockedAnswer() ? 'proving' : 'evaluating',
+    this.training.currentResult() ? 'submitted' : this.lockedAnswer() ? 'proving' : 'evaluating',
   );
-  protected readonly shownAnswer = computed(() => this.savedAnswer() ?? this.lockedAnswer());
+
+  protected readonly shownAnswer = computed<ShownAnswer | null>(() => {
+    const result = this.training.currentResult();
+    if (result) return { verdict: result.userVerdict, confidence: result.confidence };
+    return this.lockedAnswer();
+  });
 
   protected readonly prompt = computed(() => {
     switch (this.stage()) {
@@ -66,41 +71,46 @@ export class SessionPageComponent {
     this.stage() === 'proving' ? (this.line()?.moves() ?? []) : (this.savedLine()?.moves ?? []),
   );
   protected readonly sans = computed(() => this.lineMoves().map((m) => m.san));
-  protected readonly numbering = computed(() => {
-    const position = this.currentPosition();
-    return moveNumberInfo(position?.fen ?? '');
-  });
+  protected readonly numbering = computed(() =>
+    moveNumberInfo(this.training.current()?.position.fen ?? ''),
+  );
 
   protected readonly boardFen = computed(() => {
-    const position = this.currentPosition();
-    if (!position) return '';
-    if (this.stage() === 'proving') return this.line()?.fen() ?? position.fen;
+    const view = this.training.current();
+    if (!view) return '';
+    if (this.stage() === 'proving') return this.line()?.fen() ?? view.position.fen;
     const moves = this.stage() === 'submitted' ? (this.savedLine()?.moves ?? []) : [];
-    return moves.length ? moves[moves.length - 1].fenAfter : position.fen;
+    return moves.length ? moves[moves.length - 1].fenAfter : view.position.fen;
   });
 
   protected readonly canGoPrevious = computed(
-    () => this.currentIndex() > 0 && this.stage() !== 'proving',
+    () => this.training.currentIndex() > 0 && this.stage() !== 'proving',
   );
   protected readonly canGoNext = computed(
     () =>
-      this.stage() === 'submitted' &&
-      this.currentIndex() < this.positionService.positions().length - 1,
+      this.stage() === 'submitted' && this.training.currentIndex() < this.training.total() - 1,
   );
 
   protected readonly elapsed = signal(0);
   protected readonly timeShown = computed(() => {
-    const position = this.currentPosition();
-    const saved = position && this.stage() === 'submitted'
-      ? this.sessionService.secondsFor(position.id)
-      : undefined;
-    return saved ?? this.elapsed();
+    const result = this.training.currentResult();
+    return result?.secondsSpent ?? this.elapsed();
   });
 
   constructor() {
-    this.positionService.load();
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const id = Number(params.get('id'));
+      this.resetLocal();
+      if (Number.isInteger(id) && id > 0) {
+        this.invalidId.set(false);
+        this.training.open(id);
+      } else {
+        this.invalidId.set(true);
+      }
+    });
+
     const timer = setInterval(() => {
-      if (this.stage() !== 'submitted' && this.currentPosition()) {
+      if (this.stage() !== 'submitted' && this.training.current()) {
         this.elapsed.update((s) => s + 1);
       }
     }, 1000);
@@ -111,13 +121,13 @@ export class SessionPageComponent {
   protected readonly tryMove = (from: string, to: string): boolean =>
     this.line()?.tryMove(from, to) ?? false;
 
-  protected verdictLabel(answer: Answer): string {
-    return VERDICT_LABELS[answer.verdict] ?? String(answer.verdict);
-  }
-
-  protected lock(answer: Answer, position: ChessPosition): void {
+  /**
+   * The verdict form emits an Answer whose positionId is the session position id
+   * (it is bound to view.sessionPositionId in the template).
+   */
+  protected lock(answer: Answer, view: SessionPositionView): void {
     this.lockedAnswer.set(answer);
-    this.line.set(new CalculationLine(position.fen));
+    this.line.set(new CalculationLine(view.position.fen));
   }
 
   protected undo(): void {
@@ -130,20 +140,21 @@ export class SessionPageComponent {
 
   protected submit(withLine: boolean): void {
     const answer = this.lockedAnswer();
-    const position = this.currentPosition();
-    if (!answer || !position) return;
+    const view = this.training.current();
+    if (!answer || !view || this.training.submitting()) return;
     const moves = withLine ? (this.line()?.moves() ?? []) : [];
-    this.sessionService.submitAnswer(answer, {
-      line: moves.length ? { startFen: position.fen, moves: [...moves] } : undefined,
+    this.training.submit(view, answer, {
+      line: moves.length ? { startFen: view.position.fen, moves: [...moves] } : undefined,
       seconds: this.elapsed(),
     });
-    this.lockedAnswer.set(null);
-    this.line.set(null);
   }
 
   protected go(step: -1 | 1): void {
-    const last = this.positionService.positions().length - 1;
-    this.currentIndex.update((i) => Math.min(Math.max(i + step, 0), last));
+    this.resetLocal();
+    this.training.go(step);
+  }
+
+  private resetLocal(): void {
     this.lockedAnswer.set(null);
     this.line.set(null);
     this.elapsed.set(0);

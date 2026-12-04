@@ -63,8 +63,13 @@
         <p class="matches" [class.warn]="!canStart()">
           {{ disabledReason() ?? matchCount() + ' matching positions available' }}
         </p>
+        @if (startError(); as message) {
+          <p class="matches warn" role="alert">{{ message }}</p>
+        }
       </div>
-      <button type="submit" class="start" [disabled]="!canStart()">Start training</button>
+      <button type="submit" class="start" [disabled]="!canStart() || starting()">
+        {{ starting() ? 'Starting…' : 'Start training' }}
+      </button>
     </div>
   </form>
 </main>

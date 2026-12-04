@@ -1,0 +1,33 @@
+<main class="page">
+  <header class="head">
+    <h1>Your sessions</h1>
+    <a class="btn btn-primary" routerLink="/setup">New session</a>
+  </header>
+
+  @if (training.historyLoading()) {
+    <p class="status">Loading your sessions…</p>
+  } @else if (training.historyError(); as message) {
+    <p class="status status-error">{{ message }}</p>
+  } @else if (training.history().length === 0) {
+    <p class="status">No sessions yet. Start one to see it here.</p>
+  } @else {
+    <ul class="list">
+      @for (s of training.history(); track s.id) {
+        <li class="row">
+          <div class="info">
+            <span class="date">{{ s.createdAt | date: 'medium' }}</span>
+            <span class="count">{{ s.answeredCount }} / {{ s.positionCount }} answered</span>
+          </div>
+          <span class="status-chip" [class.done]="s.status === 'COMPLETED'">
+            {{ s.status === 'COMPLETED' ? 'Completed' : 'In progress' }}
+          </span>
+          @if (s.status === 'COMPLETED') {
+            <a class="btn" [routerLink]="['/session', s.id, 'results']">Results</a>
+          } @else {
+            <a class="btn" [routerLink]="['/session', s.id]">Continue</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</main>
