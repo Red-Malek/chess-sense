@@ -1,0 +1,77 @@
+<main class="page">
+  <header class="head">
+    <h1>Your progress</h1>
+    <a class="btn" routerLink="/history">Session history</a>
+  </header>
+
+  @if (service.loading()) {
+    <p class="status">Loading your progress…</p>
+  } @else if (service.error(); as message) {
+    <p class="status status-error">{{ message }}</p>
+  } @else if (service.progress(); as p) {
+    @if (p.totals.evaluatedPositions === 0) {
+      <section class="empty">
+        <p>No evaluations yet. Complete a session to see your accuracy and calibration.</p>
+        <a class="btn btn-primary" routerLink="/setup">Start training</a>
+      </section>
+    } @else {
+      <section class="tiles" aria-label="Totals">
+        <div class="tile"><span>Completed sessions</span><strong>{{ p.totals.completedSessions }}</strong></div>
+        <div class="tile"><span>Positions evaluated</span><strong>{{ p.totals.evaluatedPositions }}</strong></div>
+        <div class="tile"><span>Verdict accuracy</span><strong>{{ p.totals.accuracy }}%</strong></div>
+        <div class="tile"><span>Avg. confidence</span><strong>{{ p.totals.averageConfidence }}%</strong></div>
+        <div class="tile">
+          <span>Calibration gap</span>
+          <strong>{{ p.totals.calibrationGap! > 0 ? '+' : '' }}{{ p.totals.calibrationGap }} pts</strong>
+          <small>{{ p.totals.calibrationLabel | calibrationLabel }}</small>
+        </div>
+        <div class="tile">
+          <span>Lines accepted</span>
+          <strong>{{ p.totals.lineAcceptanceRate === null ? '—' : p.totals.lineAcceptanceRate + '%' }}</strong>
+          <small>{{ p.totals.linesAccepted }} of {{ p.totals.linesSubmitted }} submitted</small>
+        </div>
+        <div class="tile"><span>Brier score</span><strong>{{ p.totals.brierScore }}</strong><small>0 is perfect, 0.667 is guessing</small></div>
+        <div class="tile">
+          <span>Avg. time</span>
+          <strong>{{ p.totals.averageSecondsSpent === null ? '—' : p.totals.averageSecondsSpent + ' s' }}</strong>
+        </div>
+      </section>
+
+      @if (summary(); as text) {
+        <p class="summary">{{ text }}</p>
+      }
+
+      <section class="card">
+        <h2>Confidence calibration</h2>
+        <p class="hint">
+          Groups with fewer than {{ p.thresholds.minimumPerGroup }} answers are faded and get no verdict.
+        </p>
+        <app-calibration-chart [buckets]="p.calibration" [minimumPerGroup]="p.thresholds.minimumPerGroup" />
+      </section>
+
+      <section class="card">
+        <app-breakdown-table heading="Category" [rows]="p.byCategory" />
+      </section>
+      <section class="card">
+        <app-breakdown-table heading="Difficulty" [rows]="p.byDifficulty" [labels]="labels" />
+      </section>
+      <section class="card">
+        <app-breakdown-table heading="Game phase" [rows]="p.byGamePhase" [labels]="labels" />
+      </section>
+
+      <section class="card">
+        <h2>Over time</h2>
+        <ol class="timeline">
+          @for (point of p.timeline; track point.sessionId; let i = $index) {
+            <li>
+              <span class="when">{{ point.lastAnsweredAt | date: 'mediumDate' }}</span>
+              <span>Session {{ i + 1 }} · {{ point.count }} answers</span>
+              <span>{{ point.accuracy }}% right at {{ point.averageConfidence }}% confidence</span>
+              <span class="muted">overall {{ point.cumulativeAccuracy }}%</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</main>

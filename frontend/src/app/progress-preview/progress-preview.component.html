@@ -8,23 +8,25 @@
   </header>
 
   @if (hasData()) {
+    @let t = totals()!;
     <dl class="stats">
       <div>
         <dt>Accuracy</dt>
-        <dd>—</dd>
+        <dd>{{ t.accuracy }}%</dd>
       </div>
       <div>
         <dt>Avg. confidence</dt>
-        <dd>{{ averageConfidence() }}%</dd>
+        <dd>{{ t.averageConfidence }}%</dd>
       </div>
       <div>
         <dt>Calibration gap</dt>
-        <dd>—</dd>
+        <dd>{{ t.calibrationGap! > 0 ? '+' : '' }}{{ t.calibrationGap }}</dd>
       </div>
     </dl>
     <p class="note">
-      {{ answered() }} evaluation{{ answered() === 1 ? '' : 's' }} this session. Accuracy and
-      calibration appear once engine verdicts are available.
+      {{ t.evaluatedPositions }} evaluation{{ t.evaluatedPositions === 1 ? '' : 's' }} in
+      {{ t.completedSessions }} completed session{{ t.completedSessions === 1 ? '' : 's' }} ·
+      {{ t.calibrationLabel | calibrationLabel }}
     </p>
   } @else {
     <div class="empty">

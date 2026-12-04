@@ -51,7 +51,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./history-page/history-page.component').then((m) => m.HistoryPageComponent),
       },
-      { path: 'progress', ...placeholder('Progress') },
+      {
+        path: 'progress',
+        loadComponent: () =>
+          import('./progress-page/progress-page.component').then((m) => m.ProgressPageComponent),
+      },
       {
         path: 'profile',
         loadComponent: () =>
