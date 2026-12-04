@@ -5,6 +5,7 @@ import com.chesssense.backend.dto.PositionPlayResponse;
 import com.chesssense.backend.dto.PositionRequest;
 import com.chesssense.backend.entity.Category;
 import com.chesssense.backend.entity.Position;
+import com.chesssense.backend.entity.PositionReferenceLine;
 import com.chesssense.backend.exception.BadRequestException;
 import com.chesssense.backend.exception.ConflictException;
 import com.chesssense.backend.exception.ResourceNotFoundException;
@@ -25,12 +26,14 @@ public class PositionService {
     private final PositionRepository positions;
     private final CategoryRepository categories;
     private final SessionPositionRepository sessionPositions;
+    private final CalculationLineService lines;
 
     public PositionService(PositionRepository positions, CategoryRepository categories,
-                           SessionPositionRepository sessionPositions) {
+                           SessionPositionRepository sessionPositions, CalculationLineService lines) {
         this.positions = positions;
         this.categories = categories;
         this.sessionPositions = sessionPositions;
+        this.lines = lines;
     }
 
     // ---- player view: never contains reference data
@@ -60,7 +63,9 @@ public class PositionService {
             throw new ConflictException("A position with this FEN already exists");
         }
         Position position = new Position();
+        List<PositionReferenceLine> referenceLines = lines.buildReferenceLines(fen, request.referenceLines());
         apply(position, request, fen);
+        referenceLines.forEach(position::addReferenceLine);
         return PositionMapper.toAdmin(positions.save(position));
     }
 
@@ -71,7 +76,9 @@ public class PositionService {
         if (positions.existsByFenAndIdNot(fen, id)) {
             throw new ConflictException("A position with this FEN already exists");
         }
+        List<PositionReferenceLine> referenceLines = lines.buildReferenceLines(fen, request.referenceLines());
         apply(position, request, fen);
+        replaceReferenceLinesIfChanged(position, referenceLines);
         return PositionMapper.toAdmin(positions.save(position));
     }
 
@@ -91,6 +98,28 @@ public class PositionService {
         position.setCorrectVerdict(request.correctVerdict());
         position.setExplanation(request.explanation().trim());
         position.setCategories(resolveCategories(request.categoryIds()));
+    }
+
+    /**
+     * Keeps the stored lines (and therefore evaluations' links to them) when nothing changed.
+     * Otherwise deletes the old lines first and flushes, so the unique (position, line_index)
+     * constraint is never violated by Hibernate's insert-before-delete ordering.
+     */
+    private void replaceReferenceLinesIfChanged(Position position, List<PositionReferenceLine> replacement) {
+        List<List<String>> current = position.getReferenceLines().stream()
+            .sorted(java.util.Comparator.comparingInt(PositionReferenceLine::getLineIndex))
+            .map(PositionReferenceLine::uciMoves).toList();
+        List<List<String>> wanted = replacement.stream().map(PositionReferenceLine::uciMoves).toList();
+        List<String> currentComments = position.getReferenceLines().stream()
+            .sorted(java.util.Comparator.comparingInt(PositionReferenceLine::getLineIndex))
+            .map(PositionReferenceLine::getComment).toList();
+        List<String> wantedComments = replacement.stream().map(PositionReferenceLine::getComment).toList();
+        if (current.equals(wanted) && currentComments.equals(wantedComments)) {
+            return;
+        }
+        position.getReferenceLines().clear();
+        positions.saveAndFlush(position);
+        replacement.forEach(position::addReferenceLine);
     }
 
     private Set<Category> resolveCategories(Set<Long> ids) {

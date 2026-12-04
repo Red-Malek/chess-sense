@@ -31,6 +31,10 @@
         <span class="stat-label">Average confidence</span>
         <span class="stat-value">{{ s.averageConfidence }}%</span>
       </div>
+      <div class="stat">
+        <span class="stat-label">Lines accepted</span>
+        <span class="stat-value">{{ s.linesAccepted }} / {{ s.linesSubmitted }}</span>
+      </div>
     </section>
 
     @if (calibrationText(); as text) {
@@ -45,7 +49,8 @@
             <th>Your answer</th>
             <th>Confidence</th>
             <th>Reference</th>
-            <th>Result</th>
+            <th>Verdict</th>
+            <th>Line</th>
             <th>Time</th>
             <th>Why</th>
           </tr>
@@ -59,6 +64,9 @@
               <td>{{ r.correctVerdict | verdictLabel }}</td>
               <td [class.ok]="r.correct" [class.bad]="!r.correct">
                 {{ r.correct ? 'Correct' : 'Incorrect' }}
+              </td>
+              <td [class.ok]="r.lineStatus === 'ACCEPTED'" [class.bad]="r.lineStatus === 'NOT_ACCEPTED'">
+                {{ r.lineStatus | lineStatusLabel }}
               </td>
               <td>
                 @if (r.secondsSpent !== null) {

@@ -14,6 +14,11 @@ const result = (correct: boolean, confidence: number): EvaluationResult => ({
   correct,
   explanation: '',
   sessionCompleted: false,
+  lineStatus: 'NOT_SUBMITTED',
+  submittedLine: [],
+  matchedReferenceLineIndex: null,
+  referenceLines: [],
+  referenceReviewSuggested: false,
 });
 
 describe('summarize', () => {

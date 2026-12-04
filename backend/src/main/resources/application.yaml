@@ -12,6 +12,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        # loads lazy collections (categories, reference lines, submitted moves) in batches: avoids N+1
+        default_batch_fetch_size: 50
   flyway:
     enabled: true
 

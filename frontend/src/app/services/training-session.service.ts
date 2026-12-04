@@ -5,6 +5,7 @@ import { Answer } from '../models/answer.model';
 import {
   EvaluationResult,
   EvaluationSubmission,
+  LineMoveView,
   SessionCreateRequest,
   SessionPositionView,
   SessionSummary,
@@ -12,7 +13,7 @@ import {
 import { SubmittedLine } from '../models/submitted-line.model';
 import { problemDetail } from './problem-detail';
 
-/** Optional extras sent or kept with an answer. Lines stay in the browser until M4. */
+/** Optional extras sent with an answer. The line is sent as UCI moves and checked by the server. */
 export interface SubmitExtras {
   line?: SubmittedLine;
   seconds?: number;
@@ -41,9 +42,7 @@ export class TrainingSessionService {
   readonly historyError = signal<string | null>(null);
 
   private readonly _positions = signal<Record<number, SessionPositionView>>({});
-  private readonly _lines = signal<Record<number, SubmittedLine>>({});
 
-  readonly lines = this._lines.asReadonly();
   readonly total = computed(() => this.session()?.positionCount ?? 0);
   readonly current = computed(() => this._positions()[this.currentIndex()]);
   readonly currentResult = computed(() => this.results()[this.currentIndex()]);
@@ -111,13 +110,13 @@ export class TrainingSessionService {
       confidence: answer.confidence,
       secondsSpent: extras.seconds,
     };
+    const moves = extras.line?.moves ?? [];
+    if (moves.length) body.line = moves.map((m) => m.uci);
     this.http
       .post<EvaluationResult>(`/api/session-positions/${view.sessionPositionId}/evaluation`, body)
       .subscribe({
         next: (result) => {
           this.results.update((all) => ({ ...all, [result.orderIndex]: result }));
-          const line = extras.line;
-          if (line) this._lines.update((all) => ({ ...all, [result.orderIndex]: line }));
           this._positions.update((all) => ({
             ...all,
             [result.orderIndex]: { ...view, answered: true },
@@ -134,6 +133,7 @@ export class TrainingSessionService {
           this.submitting.set(false);
         },
         error: (err: HttpErrorResponse) => {
+          // 400 carries the server's reason, e.g. which move of the line is illegal
           this.submitError.set(
             err.status === 409
               ? 'This position was already answered.'
@@ -144,8 +144,9 @@ export class TrainingSessionService {
       });
   }
 
-  lineFor(index: number): SubmittedLine | undefined {
-    return this._lines()[index];
+  /** The line the server stored for an answered position (empty when none was submitted). */
+  lineFor(index: number): LineMoveView[] {
+    return this.results()[index]?.submittedLine ?? [];
   }
 
   loadHistory(): void {
@@ -179,6 +180,5 @@ export class TrainingSessionService {
     this.submitting.set(false);
     this.positionLoading.set(false);
     this._positions.set({});
-    this._lines.set({});
   }
 }

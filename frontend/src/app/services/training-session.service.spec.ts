@@ -46,6 +46,11 @@ const evaluation = (index: number, over: Partial<EvaluationResult> = {}): Evalua
   correct: true,
   explanation: 'Because.',
   sessionCompleted: false,
+  lineStatus: 'NOT_SUBMITTED',
+  submittedLine: [],
+  matchedReferenceLineIndex: null,
+  referenceLines: [],
+  referenceReviewSuggested: false,
   ...over,
 });
 
@@ -136,15 +141,50 @@ describe('TrainingSessionService', () => {
     expect(service.submitting()).toBe(true);
     const req = http.expectOne('/api/session-positions/102/evaluation');
     expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({ verdict: 'EQUAL', confidence: 60, secondsSpent: 9 });
-    req.flush(evaluation(2, { sessionCompleted: true }));
+    expect(req.request.body).toEqual({
+      verdict: 'EQUAL',
+      confidence: 60,
+      secondsSpent: 9,
+      line: ['e2e4'],
+    });
+    req.flush(
+      evaluation(2, {
+        sessionCompleted: true,
+        lineStatus: 'ACCEPTED',
+        submittedLine: [{ uci: 'e2e4', san: 'e4', fenAfter: 'after' }],
+        matchedReferenceLineIndex: 0,
+      }),
+    );
 
     expect(service.submitting()).toBe(false);
     expect(service.currentResult()?.orderIndex).toBe(2);
     expect(service.session()?.answeredCount).toBe(3);
     expect(service.session()?.status).toBe('COMPLETED');
-    expect(service.lineFor(2)).toEqual(line);
+    expect(service.lineFor(2)).toEqual([{ uci: 'e2e4', san: 'e4', fenAfter: 'after' }]);
+    expect(service.currentResult()?.lineStatus).toBe('ACCEPTED');
     expect(service.current()?.answered).toBe(true);
+  });
+
+  it('sends no line field when no move was entered', () => {
+    openWith([]);
+    service.submit(view(0), { verdict: 'EQUAL', confidence: 60 }, { seconds: 3 });
+    const req = http.expectOne('/api/session-positions/100/evaluation');
+    expect(req.request.body).toEqual({ verdict: 'EQUAL', confidence: 60, secondsSpent: 3 });
+    req.flush(evaluation(0));
+    expect(service.lineFor(0)).toEqual([]);
+  });
+
+  it('shows the server reason when a line is rejected', () => {
+    openWith([]);
+    service.submit(view(0), { verdict: 'EQUAL', confidence: 60 });
+    http
+      .expectOne('/api/session-positions/100/evaluation')
+      .flush(
+        { detail: 'Calculation line rejected: Move 2 (e2e4) is not legal in this position' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    expect(service.submitError()).toContain('Move 2');
+    expect(service.currentResult()).toBeUndefined();
   });
 
   it('keeps the position unanswered when the submission fails', () => {

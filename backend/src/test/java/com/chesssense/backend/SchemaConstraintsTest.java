@@ -226,4 +226,60 @@ class SchemaConstraintsTest {
         assertThatThrownBy(() -> evaluations.saveAndFlush(e))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
+
+    // ------------------------------------------------------------ reference lines (V8)
+
+    private PositionReferenceLine referenceLine(int index, String uci, String san) {
+        PositionReferenceLine line = new PositionReferenceLine();
+        line.setLineIndex(index);
+        PositionReferenceMove m = new PositionReferenceMove();
+        m.setPlyIndex(0);
+        m.setUciMove(uci);
+        m.setSanMove(san);
+        line.addMove(m);
+        return line;
+    }
+
+    @Test
+    void referenceLinesPersistWithTheirPosition() {
+        Position p = newPosition();
+        p.addReferenceLine(referenceLine(0, "e2e4", "e4"));
+        p.addReferenceLine(referenceLine(1, "d2d4", "d4"));
+        Long id = positions.saveAndFlush(p).getId();
+        em.clear();
+
+        assertThat(positions.findById(id).orElseThrow().getReferenceLines())
+            .extracting(PositionReferenceLine::uciMoves)
+            .containsExactly(java.util.List.of("e2e4"), java.util.List.of("d2d4"));
+    }
+
+    @Test
+    void referenceLineIndexCannotRepeatForOnePosition() {
+        Position p = newPosition();
+        p.addReferenceLine(referenceLine(0, "e2e4", "e4"));
+        p.addReferenceLine(referenceLine(0, "d2d4", "d4"));
+        assertThatThrownBy(() -> positions.saveAndFlush(p))
+            .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void newEvaluationsDefaultToNotSubmitted() {
+        SessionPosition sp = newSessionPosition(newSession(), newPosition(), 0);
+        Evaluation saved = evaluations.saveAndFlush(evaluationFor(sp, 70));
+        assertThat(saved.getLineStatus()).isEqualTo(LineStatus.NOT_SUBMITTED);
+    }
+
+    @Test
+    void aMatchedReferenceLineRequiresAcceptedStatus() {
+        Position p = newPosition();
+        p.addReferenceLine(referenceLine(0, "e2e4", "e4"));
+        positions.saveAndFlush(p);
+        SessionPosition sp = newSessionPosition(newSession(), p, 0);
+
+        Evaluation e = evaluationFor(sp, 70);
+        e.setLineStatus(LineStatus.NOT_ACCEPTED);
+        e.setMatchedReferenceLine(p.getReferenceLines().get(0));
+        assertThatThrownBy(() -> evaluations.saveAndFlush(e))
+            .isInstanceOf(DataIntegrityViolationException.class);
+    }
 }

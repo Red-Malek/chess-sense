@@ -21,7 +21,7 @@ public final class PositionMapper {
     public static PositionAdminResponse toAdmin(Position p) {
         return new PositionAdminResponse(
             p.getId(), p.getFen(), p.getDifficulty(), p.getGamePhase(),
-            p.getCorrectVerdict(), p.getExplanation(), categories(p));
+            p.getCorrectVerdict(), p.getExplanation(), categories(p), LineMapper.referenceLines(p));
     }
 
     private static List<CategoryResponse> categories(Position p) {

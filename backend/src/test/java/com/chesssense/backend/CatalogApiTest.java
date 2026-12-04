@@ -61,11 +61,16 @@ class CatalogApiTest {
     }
 
     private static String positionJson(String fen, String verdict, Long... categoryIds) {
+        return positionJson(fen, verdict, "[{\"moves\":[\"a1a2\"]}]", categoryIds);
+    }
+
+    /** The test FENs put the white king on a1 and the black king on h1, so a1a2 is always legal. */
+    private static String positionJson(String fen, String verdict, String referenceLines, Long... categoryIds) {
         String ids = String.join(",", java.util.Arrays.stream(categoryIds).map(String::valueOf).toList());
         return """
             {"fen":"%s","difficulty":"EASY","gamePhase":"ENDGAME","correctVerdict":"%s",
-             "explanation":"Test explanation","categoryIds":[%s]}
-            """.formatted(fen, verdict, ids);
+             "explanation":"Test explanation","categoryIds":[%s],"referenceLines":%s}
+            """.formatted(fen, verdict, ids, referenceLines);
     }
 
     private static long idOf(MvcResult result) throws Exception {
@@ -156,6 +161,8 @@ class CatalogApiTest {
             .andExpect(header().exists("Location"))
             .andExpect(jsonPath("$.correctVerdict").value("WHITE_BETTER"))
             .andExpect(jsonPath("$.explanation").value("Test explanation"))
+            .andExpect(jsonPath("$.referenceLines[0].moves[0].uci").value("a1a2"))
+            .andExpect(jsonPath("$.referenceLines[0].moves[0].san").value("Ka2"))
             .andReturn());
 
         mvc.perform(get("/api/admin/positions/{id}", id))
@@ -166,7 +173,8 @@ class CatalogApiTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.fen").value(fen))
             .andExpect(jsonPath("$.correctVerdict").doesNotExist())
-            .andExpect(jsonPath("$.explanation").doesNotExist());
+            .andExpect(jsonPath("$.explanation").doesNotExist())
+            .andExpect(jsonPath("$.referenceLines").doesNotExist());
 
         mvc.perform(get("/api/positions"))
             .andExpect(status().isOk())
@@ -204,6 +212,52 @@ class CatalogApiTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(positionJson(uniqueFen(), "MAYBE", categoryId)))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void positionNeedsAtLeastOneReferenceLine() throws Exception {
+        long categoryId = createCategory("Nol" + SEQ.incrementAndGet());
+        mvc.perform(post("/api/admin/positions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(positionJson(uniqueFen(), "EQUAL", "[]", categoryId)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.referenceLines").exists());
+    }
+
+    @Test
+    void illegalReferenceLineIsRejectedWithItsNumber() throws Exception {
+        long categoryId = createCategory("Ill" + SEQ.incrementAndGet());
+        mvc.perform(post("/api/admin/positions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(positionJson(uniqueFen(), "EQUAL",
+                    "[{\"moves\":[\"a1a2\"]},{\"moves\":[\"a1a3\"]}]", categoryId)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("Reference line 2")));
+    }
+
+    @Test
+    void duplicateReferenceLinesAreRejected() throws Exception {
+        long categoryId = createCategory("Dupl" + SEQ.incrementAndGet());
+        mvc.perform(post("/api/admin/positions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(positionJson(uniqueFen(), "EQUAL",
+                    "[{\"moves\":[\"a1a2\"]},{\"moves\":[\"A1A2\"]}]", categoryId)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void referenceLinesCanBeReplaced() throws Exception {
+        long categoryId = createCategory("Repl" + SEQ.incrementAndGet());
+        String fen = uniqueFen();
+        long id = createPosition(fen, categoryId);
+        mvc.perform(put("/api/admin/positions/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(positionJson(fen, "EQUAL",
+                    "[{\"moves\":[\"a1b1\"]},{\"moves\":[\"a1a2\",\"h1g1\"]}]", categoryId)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.referenceLines.length()").value(2))
+            .andExpect(jsonPath("$.referenceLines[0].moves[0].san").value("Kb1"))
+            .andExpect(jsonPath("$.referenceLines[1].moves[1].san").value("Kg1"));
     }
 
     @Test

@@ -29,6 +29,16 @@ public class Evaluation {
     @Column(name = "seconds_spent")
     private Integer secondsSpent;
 
+    /** Result of comparing the submitted line with the reference lines, fixed at submission. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "line_status", nullable = false, length = 20)
+    private LineStatus lineStatus = LineStatus.NOT_SUBMITTED;
+
+    /** The reference line that the submitted line matched, when lineStatus is ACCEPTED. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "matched_reference_line_id")
+    private PositionReferenceLine matchedReferenceLine;
+
     @Column(name = "submitted_at", nullable = false, updatable = false)
     private Instant submittedAt;
 
@@ -55,6 +65,10 @@ public class Evaluation {
     public void setConfidence(short confidence) { this.confidence = confidence; }
     public Integer getSecondsSpent() { return secondsSpent; }
     public void setSecondsSpent(Integer secondsSpent) { this.secondsSpent = secondsSpent; }
+    public LineStatus getLineStatus() { return lineStatus; }
+    public void setLineStatus(LineStatus lineStatus) { this.lineStatus = lineStatus; }
+    public PositionReferenceLine getMatchedReferenceLine() { return matchedReferenceLine; }
+    public void setMatchedReferenceLine(PositionReferenceLine line) { this.matchedReferenceLine = line; }
     public Instant getSubmittedAt() { return submittedAt; }
     public List<SubmittedLine> getLines() { return lines; }
 }

@@ -5,10 +5,12 @@ import com.chesssense.backend.entity.GamePhase;
 import com.chesssense.backend.entity.Verdict;
 import com.chesssense.backend.validation.ValidFen;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.Set;
 
 @Schema(description = "Data to create or replace a curated position (administrators only)")
@@ -18,5 +20,7 @@ public record PositionRequest(
     @NotNull GamePhase gamePhase,
     @NotNull Verdict correctVerdict,
     @NotBlank @Size(max = 2000) String explanation,
-    @NotEmpty Set<Long> categoryIds) {
+    @NotEmpty Set<Long> categoryIds,
+    @Schema(description = "One or more accepted reference lines; each move must be legal from the FEN")
+    @NotEmpty @Size(max = 10) List<@Valid ReferenceLineRequest> referenceLines) {
 }

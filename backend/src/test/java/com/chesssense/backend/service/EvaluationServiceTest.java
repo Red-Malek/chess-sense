@@ -10,6 +10,9 @@ import static org.mockito.Mockito.when;
 
 import com.chesssense.backend.dto.EvaluationRequest;
 import com.chesssense.backend.dto.EvaluationResponse;
+import com.chesssense.backend.dto.ReferenceLineRequest;
+import com.chesssense.backend.entity.Evaluation;
+import com.chesssense.backend.entity.LineStatus;
 import com.chesssense.backend.entity.Position;
 import com.chesssense.backend.entity.SessionPosition;
 import com.chesssense.backend.entity.SessionStatus;
@@ -22,13 +25,17 @@ import com.chesssense.backend.exception.ResourceNotFoundException;
 import com.chesssense.backend.repository.EvaluationRepository;
 import com.chesssense.backend.repository.SessionPositionRepository;
 import com.chesssense.backend.repository.TrainingSessionRepository;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
 
 class EvaluationServiceTest {
 
     private static final long ME = 1L;
+    private static final String START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    private static final CalculationLineService LINES = new CalculationLineService();
 
     private EvaluationRepository evaluations;
     private SessionPositionRepository sessionPositions;
@@ -55,7 +62,7 @@ class EvaluationServiceTest {
         when(sessionPositions.countByTrainingSessionId(10L)).thenReturn(3L);
         when(evaluations.countBySessionPositionTrainingSessionId(10L)).thenReturn(1L);
 
-        service = new EvaluationService(evaluations, sessionPositions, sessions, currentUser);
+        service = new EvaluationService(evaluations, sessionPositions, sessions, currentUser, LINES);
     }
 
     private static SessionPosition sessionPositionOwnedBy(long ownerId, Verdict correct) {
@@ -66,8 +73,14 @@ class EvaluationServiceTest {
         ReflectionTestUtils.setField(s, "id", 10L);
         Position p = new Position();
         ReflectionTestUtils.setField(p, "id", 5L);
+        p.setFen(START);
         p.setCorrectVerdict(correct);
         p.setExplanation("Because of the bishop pair.");
+        // two accepted reference lines belonging to the POSITION
+        LINES.buildReferenceLines(START, List.of(
+                new ReferenceLineRequest(List.of("e2e4", "e7e5", "g1f3"), "main line"),
+                new ReferenceLineRequest(List.of("d2d4", "d7d5"), null)))
+            .forEach(p::addReferenceLine);
         SessionPosition result = new SessionPosition();
         result.setTrainingSession(s);
         result.setPosition(p);
@@ -77,7 +90,17 @@ class EvaluationServiceTest {
     }
 
     private static EvaluationRequest answer(Verdict v, int confidence) {
-        return new EvaluationRequest(v, confidence, 30);
+        return new EvaluationRequest(v, confidence, 30, null);
+    }
+
+    private static EvaluationRequest answerWithLine(Verdict v, String... uci) {
+        return new EvaluationRequest(v, 70, 30, List.of(uci));
+    }
+
+    private Evaluation savedEvaluation() {
+        ArgumentCaptor<Evaluation> captor = ArgumentCaptor.forClass(Evaluation.class);
+        verify(evaluations).saveAndFlush(captor.capture());
+        return captor.getValue();
     }
 
     @Test
@@ -151,5 +174,84 @@ class EvaluationServiceTest {
     void unknownSessionPositionIsNotFound() {
         assertThatThrownBy(() -> service.submit(12345L, answer(Verdict.EQUAL, 70)))
             .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // ------------------------------------------------------------ calculation lines
+
+    @Test
+    void lineMatchingTheFirstReferenceLineIsAccepted() {
+        EvaluationResponse response = service.submit(100L, answerWithLine(Verdict.WHITE_BETTER, "e2e4", "e7e5", "g1f3"));
+
+        assertThat(response.correct()).isTrue();
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.ACCEPTED);
+        assertThat(response.matchedReferenceLineIndex()).isZero();
+        assertThat(response.submittedLine()).extracting("san").containsExactly("e4", "e5", "Nf3");
+        assertThat(response.referenceLines()).hasSize(2);
+        assertThat(response.referenceReviewSuggested()).isFalse();
+
+        Evaluation saved = savedEvaluation();
+        assertThat(saved.getLineStatus()).isEqualTo(LineStatus.ACCEPTED);
+        assertThat(saved.getLines()).hasSize(1);
+        assertThat(saved.getLines().get(0).getMoves()).extracting("uciMove").containsExactly("e2e4", "e7e5", "g1f3");
+    }
+
+    @Test
+    void lineMatchingAnotherReferenceLineIsAccepted() {
+        EvaluationResponse response = service.submit(100L, answerWithLine(Verdict.WHITE_BETTER, "D2D4", "d7d5"));
+
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.ACCEPTED);
+        assertThat(response.matchedReferenceLineIndex()).isEqualTo(1);
+    }
+
+    @Test
+    void legalLineMatchingNoReferenceLineIsNotAcceptedButVerdictStaysCorrect() {
+        EvaluationResponse response = service.submit(100L, answerWithLine(Verdict.WHITE_BETTER, "e2e4", "e7e5"));
+
+        assertThat(response.correct()).isTrue();
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.NOT_ACCEPTED);
+        assertThat(response.matchedReferenceLineIndex()).isNull();
+        assertThat(savedEvaluation().getLines()).hasSize(1);
+    }
+
+    @Test
+    void illegalLineIsRejectedAndNothingIsStored() {
+        assertThatThrownBy(() -> service.submit(100L, answerWithLine(Verdict.WHITE_BETTER, "e2e4", "e2e4")))
+            .isInstanceOf(BadRequestException.class)
+            .hasMessageContaining("Move 2");
+        verify(evaluations, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void missingLineIsRecordedAsNotSubmitted() {
+        EvaluationResponse response = service.submit(100L, answer(Verdict.WHITE_BETTER, 80));
+
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.NOT_SUBMITTED);
+        assertThat(response.submittedLine()).isEmpty();
+        Evaluation saved = savedEvaluation();
+        assertThat(saved.getLineStatus()).isEqualTo(LineStatus.NOT_SUBMITTED);
+        assertThat(saved.getLines()).isEmpty();
+    }
+
+    @Test
+    void emptyLineCountsAsNotSubmitted() {
+        EvaluationResponse response = service.submit(100L, new EvaluationRequest(Verdict.EQUAL, 60, null, List.of()));
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.NOT_SUBMITTED);
+    }
+
+    @Test
+    void wrongVerdictWithAcceptedLineIsFlaggedForReview() {
+        EvaluationResponse response = service.submit(100L, answerWithLine(Verdict.BLACK_BETTER, "d2d4", "d7d5"));
+
+        assertThat(response.correct()).isFalse();
+        assertThat(response.lineStatus()).isEqualTo(LineStatus.ACCEPTED);
+        assertThat(response.referenceReviewSuggested()).isTrue();
+    }
+
+    @Test
+    void playerLinesNeverChangeTheReferenceLines() {
+        service.submit(100L, answerWithLine(Verdict.WHITE_BETTER, "c2c4"));
+
+        assertThat(sp.getPosition().getReferenceLines()).hasSize(2);
+        assertThat(sp.getPosition().getReferenceLines().get(0).uciMoves()).containsExactly("e2e4", "e7e5", "g1f3");
     }
 }

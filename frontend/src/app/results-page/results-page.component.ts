@@ -2,13 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClockPipe } from '../pipes/clock.pipe';
+import { LineStatusLabelPipe } from '../pipes/line-status-label.pipe';
 import { VerdictLabelPipe } from '../pipes/verdict-label.pipe';
 import { TrainingSessionService } from '../services/training-session.service';
 import { summarize } from './results-summary';
 
 @Component({
   selector: 'app-results-page',
-  imports: [RouterLink, VerdictLabelPipe, ClockPipe],
+  imports: [RouterLink, VerdictLabelPipe, ClockPipe, LineStatusLabelPipe],
   styleUrl: './results-page.component.css',
   templateUrl: './results-page.component.html',
 })

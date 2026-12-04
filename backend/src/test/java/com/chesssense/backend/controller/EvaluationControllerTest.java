@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.chesssense.backend.dto.EvaluationResponse;
+import com.chesssense.backend.entity.LineStatus;
 import com.chesssense.backend.entity.Verdict;
 import com.chesssense.backend.exception.GlobalExceptionHandler;
 import com.chesssense.backend.service.EvaluationService;
@@ -56,7 +57,8 @@ class EvaluationControllerTest {
     void acceptedSubmissionReturns201WithRevealedReference() throws Exception {
         EvaluationResponse response = new EvaluationResponse(
             1L, 1L, 0, 5L, Verdict.WHITE_BETTER, 80, 20, null,
-            Verdict.WHITE_BETTER, true, "Because.", false);
+            Verdict.WHITE_BETTER, true, "Because.", false,
+            LineStatus.NOT_SUBMITTED, java.util.List.of(), null, java.util.List.of(), false);
         when(service.submit(eq(1L), any())).thenReturn(response);
 
         mvc.perform(post("/api/session-positions/1/evaluation")
@@ -64,6 +66,18 @@ class EvaluationControllerTest {
                 .content("{\"verdict\":\"WHITE_BETTER\",\"confidence\":80,\"secondsSpent\":20}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.correctVerdict").value("WHITE_BETTER"))
-            .andExpect(jsonPath("$.correct").value(true));
+            .andExpect(jsonPath("$.correct").value(true))
+            .andExpect(jsonPath("$.lineStatus").value("NOT_SUBMITTED"));
+    }
+
+    @Test
+    void lineLongerThan60MovesIsRejectedBeforeReachingTheService() throws Exception {
+        String moves = String.join(",", java.util.Collections.nCopies(61, "\"e2e4\""));
+        mvc.perform(post("/api/session-positions/1/evaluation")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"verdict\":\"EQUAL\",\"confidence\":70,\"line\":[" + moves + "]}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.line").exists());
+        verifyNoInteractions(service);
     }
 }

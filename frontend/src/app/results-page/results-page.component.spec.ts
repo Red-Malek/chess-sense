@@ -29,6 +29,11 @@ const evaluation = (index: number, over: Partial<EvaluationResult>): EvaluationR
   correct: true,
   explanation: 'Because.',
   sessionCompleted: false,
+  lineStatus: 'NOT_SUBMITTED',
+  submittedLine: [],
+  matchedReferenceLineIndex: null,
+  referenceLines: [],
+  referenceReviewSuggested: false,
   ...over,
 });
 
@@ -68,6 +73,8 @@ describe('ResultsPageComponent', () => {
     expect(text).toContain('70%'); // average confidence
     expect(text).toContain('more confident');
     expect(el.querySelectorAll('tbody tr').length).toBe(2);
+    expect(text).toContain('No line');
+    expect(text).toContain('0 / 0'); // lines accepted / submitted
   });
 
   it('points to the unfinished session instead of pretending it is complete', async () => {
