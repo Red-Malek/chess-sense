@@ -1,0 +1,41 @@
+<section class="lines" aria-label="Calculation line">
+  <p
+    class="line-status"
+    [class.accepted]="status() === 'ACCEPTED'"
+    [class.rejected]="status() === 'NOT_ACCEPTED'"
+  >
+    <strong>Line:</strong> {{ statusText() }}
+  </p>
+
+  @if (lines().length) {
+    <h2 class="title">Accepted reference lines</h2>
+    <ol class="list">
+      @for (line of lines(); track line.index) {
+        <li class="item" [class.matched]="line.index === matchedIndex()">
+          <div class="head">
+            <span>Line {{ line.index + 1 }}</span>
+            @if (line.index === matchedIndex()) {
+              <span class="badge">your line</span>
+            }
+            <button
+              type="button"
+              class="show"
+              [attr.aria-pressed]="selected() === line.index"
+              (click)="toggle(line.index)"
+            >
+              {{ selected() === line.index ? 'Hide on board' : 'Show on board' }}
+            </button>
+          </div>
+          @if (line.comment) {
+            <p class="comment">{{ line.comment }}</p>
+          }
+          <app-move-list
+            [moves]="sans(line)"
+            [firstMoveNumber]="firstMoveNumber()"
+            [blackFirst]="blackFirst()"
+          />
+        </li>
+      }
+    </ol>
+  }
+</section>

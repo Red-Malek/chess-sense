@@ -1,9 +1,17 @@
 server:
   port: 5000
+  # behind the nginx frontend container: trust X-Forwarded-* for generated URLs (Swagger)
+  forward-headers-strategy: framework
 
 spring:
   application:
     name: backend
+  # Local development: KEY=VALUE pairs from the repository's .env file (optional, never in Docker).
+  # Real environment variables always take precedence over these files.
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${POSTGRES_DB:chesssense}
     username: ${POSTGRES_USER:chesssense}
@@ -12,9 +20,38 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        # loads lazy collections (categories, reference lines, submitted moves) in batches: avoids N+1
+        default_batch_fetch_size: 50
   flyway:
     enabled: true
 
 springdoc:
   swagger-ui:
     path: /swagger
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+chesssense:
+  security:
+    jwt:
+      # HS256 signing key, at least 32 bytes. Required: there is deliberately no default.
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:chesssense}
+      audience: ${JWT_AUDIENCE:chesssense-web}
+      ttl: ${JWT_TTL:PT8H}
+    # Optional first administrator, created (or promoted) at startup when both values are set.
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
+      username: ${ADMIN_USERNAME:admin}

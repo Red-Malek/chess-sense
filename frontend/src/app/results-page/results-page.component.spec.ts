@@ -14,6 +14,7 @@ const SESSION: SessionSummary = {
   answeredCount: 2,
   createdAt: '2026-01-01T10:00:00Z',
   completedAt: '2026-01-01T10:10:00Z',
+  configuration: { categories: [], difficulty: null, gamePhase: null },
 };
 
 const evaluation = (index: number, over: Partial<EvaluationResult>): EvaluationResult => ({
@@ -29,6 +30,11 @@ const evaluation = (index: number, over: Partial<EvaluationResult>): EvaluationR
   correct: true,
   explanation: 'Because.',
   sessionCompleted: false,
+  lineStatus: 'NOT_SUBMITTED',
+  submittedLine: [],
+  matchedReferenceLineIndex: null,
+  referenceLines: [],
+  referenceReviewSuggested: false,
   ...over,
 });
 
@@ -68,6 +74,8 @@ describe('ResultsPageComponent', () => {
     expect(text).toContain('70%'); // average confidence
     expect(text).toContain('more confident');
     expect(el.querySelectorAll('tbody tr').length).toBe(2);
+    expect(text).toContain('No line');
+    expect(text).toContain('0 / 0'); // lines accepted / submitted
   });
 
   it('points to the unfinished session instead of pretending it is complete', async () => {

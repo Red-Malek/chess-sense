@@ -7,10 +7,11 @@ import { SessionPositionView } from '../models/session.model';
 import { Verdict } from '../models/verdict.model';
 import { MoveListComponent } from '../move-list/move-list.component';
 import { ClockPipe } from '../pipes/clock.pipe';
+import { ReferenceLinesComponent } from '../reference-lines/reference-lines.component';
 import { VerdictLabelPipe } from '../pipes/verdict-label.pipe';
 import { TrainingSessionService } from '../services/training-session.service';
 import { VerdictFormComponent } from '../verdict-form/verdict-form.component';
-import { CalculationLine, moveNumberInfo } from './calculation-line';
+import { CalculationLine, fenAfterUci, moveNumberInfo } from './calculation-line';
 
 /** evaluating: choose a verdict; proving: enter a line; submitted: recorded, reference shown. */
 type Stage = 'evaluating' | 'proving' | 'submitted';
@@ -25,6 +26,7 @@ interface ShownAnswer {
     BoardViewComponent,
     VerdictFormComponent,
     MoveListComponent,
+    ReferenceLinesComponent,
     ClockPipe,
     VerdictLabelPipe,
     RouterLink,
@@ -43,7 +45,11 @@ export class SessionPageComponent {
   private readonly lockedAnswer = signal<Answer | null>(null);
   private readonly line = signal<CalculationLine | null>(null);
 
-  private readonly savedLine = computed(() => this.training.lines()[this.training.currentIndex()]);
+  /** The line the server stored with the accepted answer (empty when none was submitted). */
+  private readonly savedLine = computed(() => this.training.currentResult()?.submittedLine ?? []);
+
+  /** Reference line previewed on the board after submission, or null for the player's line. */
+  protected readonly previewIndex = signal<number | null>(null);
 
   protected readonly stage = computed<Stage>(() =>
     this.training.currentResult() ? 'submitted' : this.lockedAnswer() ? 'proving' : 'evaluating',
@@ -66,11 +72,13 @@ export class SessionPageComponent {
     }
   });
 
-  /** The moves currently shown: the live line while proving, the stored one afterwards. */
-  protected readonly lineMoves = computed(() =>
-    this.stage() === 'proving' ? (this.line()?.moves() ?? []) : (this.savedLine()?.moves ?? []),
+  /** SAN of the moves shown: the live line while proving, the stored one afterwards. */
+  protected readonly sans = computed(() =>
+    this.stage() === 'proving'
+      ? (this.line()?.moves() ?? []).map((m) => m.san)
+      : this.savedLine().map((m) => m.san),
   );
-  protected readonly sans = computed(() => this.lineMoves().map((m) => m.san));
+  protected readonly lineLength = computed(() => this.sans().length);
   protected readonly numbering = computed(() =>
     moveNumberInfo(this.training.current()?.position.fen ?? ''),
   );
@@ -79,8 +87,14 @@ export class SessionPageComponent {
     const view = this.training.current();
     if (!view) return '';
     if (this.stage() === 'proving') return this.line()?.fen() ?? view.position.fen;
-    const moves = this.stage() === 'submitted' ? (this.savedLine()?.moves ?? []) : [];
-    return moves.length ? moves[moves.length - 1].fenAfter : view.position.fen;
+    if (this.stage() !== 'submitted') return view.position.fen;
+    const preview = this.previewIndex();
+    const reference = this.training.currentResult()?.referenceLines.find((l) => l.index === preview);
+    if (reference) {
+      return fenAfterUci(view.position.fen, reference.moves.map((m) => m.uci));
+    }
+    const moves = this.savedLine();
+    return moves.length ? (moves[moves.length - 1].fenAfter ?? view.position.fen) : view.position.fen;
   });
 
   protected readonly canGoPrevious = computed(
@@ -143,6 +157,7 @@ export class SessionPageComponent {
     const view = this.training.current();
     if (!answer || !view || this.training.submitting()) return;
     const moves = withLine ? (this.line()?.moves() ?? []) : [];
+    this.previewIndex.set(null);
     this.training.submit(view, answer, {
       line: moves.length ? { startFen: view.position.fen, moves: [...moves] } : undefined,
       seconds: this.elapsed(),
@@ -155,6 +170,7 @@ export class SessionPageComponent {
   }
 
   private resetLocal(): void {
+    this.previewIndex.set(null);
     this.lockedAnswer.set(null);
     this.line.set(null);
     this.elapsed.set(0);

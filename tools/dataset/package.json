@@ -1,0 +1,13 @@
+{
+  "name": "chesssense-dataset-tools",
+  "private": true,
+  "description": "Engine analysis for the curated ChessSense dataset (not part of the application build)",
+  "type": "module",
+  "scripts": {
+    "analyse": "node analyze_positions.mjs --in positions.json --out engine-analysis.json --depth 24 --multipv 3 --check-lines --line-depth 18"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.1"
+  }
+}

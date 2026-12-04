@@ -1,0 +1,103 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.status,
+.hint,
+.muted {
+  color: var(--muted);
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.tile,
+.card,
+.empty {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tile {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.tile span,
+.tile small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.tile strong {
+  font-size: 1.4rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.card h2 {
+  font-size: 1rem;
+}
+
+.summary {
+  font-size: 1.05rem;
+}
+
+.timeline {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.when {
+  min-width: 7rem;
+  font-weight: 700;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}

@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthStateService } from '../auth/auth-state.service';
 import { EmblemComponent } from '../emblem/emblem.component';
 import { ProgressPreviewComponent } from '../progress-preview/progress-preview.component';
+import { ProgressService } from '../services/progress.service';
 import { SiteFooterComponent } from '../site-footer/site-footer.component';
 
 @Component({
@@ -20,6 +21,14 @@ import { SiteFooterComponent } from '../site-footer/site-footer.component';
 })
 export class HomePageComponent {
   protected readonly loggedIn = inject(AuthStateService).loggedIn;
+  private readonly progress = inject(ProgressService);
+  protected readonly totals = computed(() => this.progress.progress()?.totals ?? null);
+
+  constructor() {
+    effect(() => {
+      if (this.loggedIn()) this.progress.load();
+    });
+  }
 
   protected readonly steps = [
     {

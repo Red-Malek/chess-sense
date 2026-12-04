@@ -13,12 +13,14 @@ import com.chesssense.backend.exception.ConflictException;
 import com.chesssense.backend.exception.ResourceNotFoundException;
 import com.chesssense.backend.mapper.PositionMapper;
 import com.chesssense.backend.mapper.SessionMapper;
+import com.chesssense.backend.repository.CategoryRepository;
 import com.chesssense.backend.repository.EvaluationRepository;
 import com.chesssense.backend.repository.SessionPositionRepository;
 import com.chesssense.backend.repository.TrainingSessionRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,24 +36,26 @@ public class SessionService {
     private final EvaluationRepository evaluations;
     private final EligiblePositions eligiblePositions;
     private final CurrentUserProvider currentUser;
+    private final CategoryRepository categories;
     private final Random random;
 
     @Autowired
     public SessionService(TrainingSessionRepository sessions, SessionPositionRepository sessionPositions,
                           EvaluationRepository evaluations, EligiblePositions eligiblePositions,
-                          CurrentUserProvider currentUser) {
-        this(sessions, sessionPositions, evaluations, eligiblePositions, currentUser, new Random());
+                          CurrentUserProvider currentUser, CategoryRepository categories) {
+        this(sessions, sessionPositions, evaluations, eligiblePositions, currentUser, categories, new Random());
     }
 
     /** Visible for tests: a seeded Random makes the selection reproducible. */
     SessionService(TrainingSessionRepository sessions, SessionPositionRepository sessionPositions,
                    EvaluationRepository evaluations, EligiblePositions eligiblePositions,
-                   CurrentUserProvider currentUser, Random random) {
+                   CurrentUserProvider currentUser, CategoryRepository categories, Random random) {
         this.sessions = sessions;
         this.sessionPositions = sessionPositions;
         this.evaluations = evaluations;
         this.eligiblePositions = eligiblePositions;
         this.currentUser = currentUser;
+        this.categories = categories;
         this.random = random;
     }
 
@@ -74,6 +78,12 @@ public class SessionService {
         TrainingSession session = new TrainingSession();
         session.setUser(currentUser.current());
         session.setRequestedPositionCount(wanted);
+        // remember the configuration the session was created with
+        session.setDifficultyFilter(request.difficulty());
+        session.setGamePhaseFilter(request.gamePhase());
+        if (request.categoryIds() != null && !request.categoryIds().isEmpty()) {
+            session.setCategoryFilter(new HashSet<>(categories.findAllById(request.categoryIds())));
+        }
         TrainingSession saved = sessions.save(session);
 
         List<SessionPosition> chosen = new ArrayList<>(wanted);

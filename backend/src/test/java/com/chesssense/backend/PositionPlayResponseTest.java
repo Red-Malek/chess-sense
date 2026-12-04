@@ -16,7 +16,7 @@ class PositionPlayResponseTest {
         List<String> names = Arrays.stream(PositionPlayResponse.class.getRecordComponents())
             .map(RecordComponent::getName)
             .toList();
-        assertThat(names).doesNotContain("correctVerdict", "verdict", "explanation");
+        assertThat(names).doesNotContain("correctVerdict", "verdict", "explanation", "referenceLines");
         assertThat(names).containsExactlyInAnyOrder("id", "fen", "difficulty", "gamePhase", "categories");
     }
 }

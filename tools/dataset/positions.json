@@ -1,0 +1,1539 @@
+[
+ {
+  "id": "elephant-trap",
+  "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "White's 6.Nxd5? falls into the Elephant Trap. Black answers 6...Nxd5!: if 7.Bxd8 then 7...Bb4+ forces 8.Qd2 Bxd2+ 9.Kxd2 Kxd8, and Black has won a piece for a pawn. The pin on the f6-knight was only apparent because the check on b4 wins back the queen.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nxd5",
+     "Bxd8",
+     "Bb4+"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Queen's Gambit Declined: Elephant Trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Nbd7 5.cxd5 exd5 6.Nxd5"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "englund-trap",
+  "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 6",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "After 6.Bc3? the bishop on c3 can be pinned against the white king. 6...Bb4! threatens ...Qc1# as well as ...Qxa1; 7.Qd2 loses to 7...Bxc3 8.Qxc3 Qc1#, so White has to play 7.Bd2 and Black wins the rook with 7...Qxa1.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Bb4",
+     "Bd2",
+     "Qxa1"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Englund Gambit trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4 Qb4+ 5.Bd2 Qxb2 6.Bc3"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "caro-nd6-mate",
+  "fen": "r1bqkb1r/pp1npppp/2p2n2/8/3PN3/8/PPP1QPPP/R1B1KBNR w KQkq - 3 6",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "5...Ngf6?? allows 6.Nd6#, a smothered mate: the e7-pawn is pinned by the queen on e2 and cannot take the knight, and every flight square of the black king is occupied by its own pieces.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nd6#"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Caro-Kann Defence: 5.Qe2 trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "legal-mate-setup",
+  "fen": "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "4...g6? is too slow: 5.Nxe5! breaks the pin on f3 and wins a pawn. Taking the queen with 5...Bxd1?? runs into Legal's mate, 6.Bxf7+ Ke7 7.Nd5#, and after the better 5...dxe5 6.Qxg4 White is a clean pawn up with the better development.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nxe5",
+     "dxe5",
+     "Qxg4"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Philidor Defence: Legal's mate pattern",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "fools-mate",
+  "fen": "rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "After 1.f3 e5 2.g4?? the e1-h4 diagonal next to the white king is wide open: 2...Qh4# is checkmate. Nothing can block on g3 and the king has no free square.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Qh4#"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Fool's mate",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.f3 e5 2.g4"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "damiano",
+  "fen": "rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical",
+   "Positional"
+  ],
+  "explanation": "2...f6? defends e5 with a pawn but weakens the black king's light squares and takes away the knight's best square. White is clearly better: 3.Nxe5! fxe5? 4.Qh5+ wins, and even after 3...Qe7 or against calm development (3.Bc4, 3.d4) Black's king position stays a lasting problem.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Bc4",
+     "Nc6",
+     "d4"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "d4",
+     "d6",
+     "Bc4"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Nxe5",
+     "Qe7",
+     "Nf3"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Damiano Defence",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 f6"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "stafford-bg5",
+  "fen": "r1bqk2r/ppp2ppp/2p2n2/2b3B1/4P3/3P4/PPP2PPP/RN1QKB1R b KQkq - 2 6",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "6.Bg5? is a typical mistake against the Stafford Gambit. 6...Nxe4! exploits the weak f2-square: 7.Bxd8? Bxf2+ 8.Ke2 Bg4# is mate, and after other replies Black wins material with ...Bxf2+ or ...Qh4+. Black's lead in development decides.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nxe4",
+     "Be3",
+     "Bxe3"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Bxf2+",
+     "Kxf2",
+     "Nxe4+"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Stafford Gambit trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.d3 Bc5 6.Bg5"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "berlin-endgame",
+  "fen": "r1bk1b1r/ppp2ppp/2p5/4Pn2/8/5N2/PPP2PPP/RNB2RK1 w - - 0 9",
+  "verdict": "EQUAL",
+  "difficulty": "ADVANCED",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Positional",
+   "Defensive"
+  ],
+  "explanation": "The Berlin endgame: Black has lost the right to castle and has doubled c-pawns, while White has a healthy kingside majority. In return Black owns the bishop pair and a compact position without targets, and the black king is safe enough without queens. The position is balanced.",
+  "reference_lines": [
+   {
+    "moves": [
+     "h3",
+     "Be7"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Nc3",
+     "Be7"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Rd1+",
+     "Ke8"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Ruy Lopez: Berlin endgame",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 Nc6 3.Bb5 Nf6 4.O-O Nxe4 5.d4 Nd6 6.Bxc6 dxc6 7.dxe5 Nf5 8.Qxd8+ Kxd8"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "wayward-queen-g4",
+  "fen": "r1bqkb1r/pppp1p1p/2n2np1/4p3/2B1P1P1/5Q2/PPPP1P1P/RNB1K1NR b KQkq - 0 5",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "5.g4? overextends. 5...Nd4! attacks the queen and the c2-pawn (with ...Nxc2+ forking king and rook), and after 6.Qd1 d5! Black opens the centre while White's kingside is loosened and the queen has wasted time. Black wins material or obtains a decisive initiative.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nd4",
+     "Qd1",
+     "d5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "d5",
+     "Bb5",
+     "Bxg4"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Be7",
+     "Ne2",
+     "d5"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Wayward Queen Attack, 5.g4",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Qh5 Nc6 3.Bc4 g6 4.Qf3 Nf6 5.g4"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "exchange-slav",
+  "fen": "r2qkb1r/pp2pppp/2n2n2/3p1b2/3P1B2/2N2N2/PP2PPPP/R2QKB1R w KQkq - 6 7",
+  "verdict": "EQUAL",
+  "difficulty": "EASY",
+  "game_phase": "OPENING",
+  "categories": [
+   "Positional"
+  ],
+  "explanation": "Symmetrical Exchange Slav: identical pawn structures, an open c-file and fully developed minor pieces. White's extra tempo allows tries such as Qb3 against b7, but Black meets them with ...Na5 or ...e6 without concessions. Balanced.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Qb3",
+     "Na5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "e3",
+     "e6"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Rc1",
+     "e6"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Exchange Slav main line",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 d5 2.c4 c6 3.cxd5 cxd5 4.Nc3 Nf6 5.Nf3 Nc6 6.Bf4 Bf5"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "najdorf-english",
+  "fen": "rn1qkb1r/1p3ppp/p2pbn2/4p3/4P3/1NN1BP2/PPP3PP/R2QKB1R b KQkq - 0 8",
+  "verdict": "EQUAL",
+  "difficulty": "ADVANCED",
+  "game_phase": "OPENING",
+  "categories": [
+   "Positional",
+   "Tactical"
+  ],
+  "explanation": "English Attack against the Najdorf: White prepares Qd2, g4 and queenside castling, Black answers with ...Be7, ...Nbd7, ...O-O and ...b5. The play is sharp with attacks on opposite wings, but the chances are balanced.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Be7",
+     "Qd2"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Nbd7",
+     "Qd2"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "h5",
+     "Qd2"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Sicilian Najdorf: English Attack",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 a6 6.Be3 e5 7.Nb3 Be6 8.f3"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "carlsbad",
+  "fen": "r1bqr1k1/pppnbppp/5n2/3p2B1/3P4/2NBP3/PPQ1NPPP/R3K2R b KQ - 6 9",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Positional"
+  ],
+  "explanation": "Exchange Queen's Gambit with the Carlsbad structure: White can choose the minority attack (b4-b5) or a central e4 plan, Black regroups with ...c6, ...Nf8 and ...Ne4 or ...Nh5 ideas. Neither side has a weakness the other can exploit yet: equal.",
+  "reference_lines": [
+   {
+    "moves": [
+     "c6",
+     "O-O"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Nf8",
+     "O-O"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "h6",
+     "Bh4"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "QGD Exchange: Carlsbad structure",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5 exd5 5.Bg5 Be7 6.e3 O-O 7.Bd3 Nbd7 8.Qc2 Re8 9.Nge2"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "french-advance",
+  "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/P1P2N2/1P3PPP/RNBQKB1R b KQkq - 0 6",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Positional"
+  ],
+  "explanation": "French Advance: White's space on the kingside thanks to e5 is balanced by Black's pressure against d4 (...cxd4, ...Qb6, ...Nc6) and queenside play. After 6.a3 Black continues with ...Nh6, ...Bd7 or ...a5 and stands fine.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nh6",
+     "Bd3"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "a5",
+     "Bd3"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "French Defence: Advance Variation",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Nc6 5.Nf3 Qb6 6.a3"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "iqp",
+  "fen": "r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 3 10",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Positional",
+   "Defensive"
+  ],
+  "explanation": "Isolated queen's pawn: White's d4-pawn gives space, outposts on e5 and c5 and kingside attacking chances; Black blockades on d5, aims for exchanges and later pressure against the isolated pawn. Dynamic balance.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Re1",
+     "Bf6"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Bb1",
+     "Bd7"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Bc2",
+     "Ncb4"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Semi-Tarrasch: isolated queen's pawn",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Nf3 c5 5.cxd5 Nxd5 6.e3 Nc6 7.Bd3 cxd4 8.exd4 Be7 9.O-O O-O"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "italian-giuoco",
+  "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p3/P1B1P3/2PP1N2/1P3PPP/RNBQ1RK1 w - - 1 8",
+  "verdict": "EQUAL",
+  "difficulty": "EASY",
+  "game_phase": "OPENING",
+  "categories": [
+   "Positional"
+  ],
+  "explanation": "Giuoco Pianissimo: a closed, symmetrical centre with c3/d3 against ...d6. Both sides manoeuvre (Re1, h3, Nbd2-f1-g3 against ...Ba7, ...Be6, ...Re8) and neither has a lasting advantage.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Re1",
+     "Ba7"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "h3",
+     "Ba7"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Nbd2",
+     "Ba7"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Italian Game: Giuoco Pianissimo",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6 5.d3 d6 6.O-O a6 7.a4 O-O"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "noahs-ark",
+  "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3QP3/1B6/PPP2PPP/RNB1K2R b KQkq - 0 8",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Noah's Ark trap: after 8.Qxd4? the bishop on b3 is caught by Black's pawns. 8...c5! 9.Qc3 c4 leaves the bishop no square (a4 is covered by the b5-pawn), and Black wins it for a couple of pawns.",
+  "reference_lines": [
+   {
+    "moves": [
+     "c5",
+     "Qc3",
+     "c4"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Ruy Lopez: Noah's Ark trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 d6 5.d4 b5 6.Bb3 Nxd4 7.Nxd4 exd4 8.Qxd4"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "magnus-smith-trap",
+  "fen": "r1bqkb1r/p3pp1p/2p2np1/4p3/2B5/2N5/PPP2PPP/R1BQK2R w KQkq - 0 9",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "8...dxe5? opens the d-file between the two queens. 9.Bxf7+! Kxf7 10.Qxd8 wins the queen for a bishop: the king is deflected from d8, so the queen trade becomes a queen capture.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Bxf7+",
+     "Kxf7",
+     "Qxd8"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Sicilian: Magnus Smith trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 c5 2.Nf3 Nc6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 d6 6.Bc4 g6 7.Nxc6 bxc6 8.e5 dxe5"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "siberian-trap",
+  "fen": "r1b1kb1r/ppqp1ppp/2n1p3/8/2B1P1n1/2N2N1P/PP2QPP1/R1B2RK1 b kq - 0 9",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "OPENING",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Siberian trap in the Smith-Morra Gambit: 9.h3?? attacks the g4-knight but allows 9...Nd4!. The queen on e2 is attacked and ...Qh2# is threatened (queen and g4-knight both hit h2): 10.Nxd4 Qh2# and 10.hxg4 Nxe2+ win for Black.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nd4",
+     "hxg4",
+     "Nxe2+"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Smith-Morra Gambit: Siberian trap",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.e4 c5 2.d4 cxd4 3.c3 dxc3 4.Nxc3 Nc6 5.Nf3 e6 6.Bc4 Qc7 7.O-O Nf6 8.Qe2 Ng4 9.h3"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "lucena",
+  "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "Lucena position: White's king shelters in front of his own pawn on the 7th rank and the black king is cut off on the d-file. White wins by building a bridge: 1.Rd1+ Ke7 2.Rd4! followed by Kc7 and Kb6; the rook on the 4th rank blocks the rook checks.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Rd1+",
+     "Ke7",
+     "Rd4"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Rc4",
+     "Kd7",
+     "Rd4+"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Rb1",
+     "Ra4",
+     "Rd1+"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Lucena position",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "philidor",
+  "fen": "4k3/1R6/7r/4K3/4P3/8/8/8 b - - 0 1",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Defensive",
+   "Technical"
+  ],
+  "explanation": "Philidor position: the black rook on the 6th rank keeps the white king from advancing in front of its pawn. Black waits on that rank (or checks the king away) and, once the pawn advances, gives checks from behind. White's extra pawn is not enough: draw.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Rh5+",
+     "Ke6"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Ra6",
+     "Rg7"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf8",
+     "Ra7"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Philidor position",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "kp-opposition-draw",
+  "fen": "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1",
+  "verdict": "EQUAL",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical",
+   "Defensive"
+  ],
+  "explanation": "King and pawn against king with the defending king in front. With White to move, Black keeps the opposition (...Kd5 after Kd3, ...Kf5 after Kf3) and the white king can never get in front of the pawn with the opposition: draw.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kf3",
+     "Kf5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Kd3",
+     "Kd5"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf2",
+     "Ke4"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "King and pawn: opposition (draw)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "kp-opposition-win",
+  "fen": "8/8/8/4k3/8/4K3/4P3/8 b - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "The same king and pawn position, but Black to move: Black is in zugzwang and must give way, the white king advances in front of the pawn with the opposition, and White wins.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kf5",
+     "Kd4",
+     "Ke6"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Kd5",
+     "Kf4",
+     "Ke6"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf6",
+     "Kd4",
+     "Kf5"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "King and pawn: opposition (win)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "kp-black-wins",
+  "fen": "8/4p3/4k3/8/4K3/8/8/8 w - - 0 1",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "King and pawn against king with colours reversed: Black's king stands in front of its pawn and White, to move, has to give way. The black king advances with the opposition and Black wins.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kd4",
+     "Kf5",
+     "Ke3"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Ke3",
+     "Ke5",
+     "Kf3"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kd3",
+     "Kf5",
+     "Kd4"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "King and pawn: opposition (Black wins)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "rook-pawn-draw",
+  "fen": "7k/8/6K1/7P/8/8/8/8 w - - 0 1",
+  "verdict": "EQUAL",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical",
+   "Defensive"
+  ],
+  "explanation": "King and h-pawn against a king in the corner: the defending king on h8 cannot be driven out. Every attempt ends in stalemate or the king returning to g8/h8, so a rook pawn is a draw when the defender reaches the queening corner.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kh6",
+     "Kg8"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "h6",
+     "Kg8"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf6",
+     "Kh7"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Rook pawn in the corner",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "ocb-draw",
+  "fen": "8/5k2/8/5b2/2P5/1P1K4/8/2B5 w - - 0 1",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical",
+   "Defensive",
+   "Positional"
+  ],
+  "explanation": "Opposite-coloured bishops: White is two pawns up, but the black bishop controls the light squares in front of the b- and c-pawns (b5, c6) and the black king blockades them. White's dark-squared bishop can never challenge that blockade: draw.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kc3",
+     "Ke7"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Ke3",
+     "Ke7"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kd4",
+     "Ke8"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Opposite-coloured bishops",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "outside-passer",
+  "fen": "8/5pk1/6p1/7p/P7/6P1/5PKP/8 w - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical",
+   "Positional"
+  ],
+  "explanation": "Pawn endgame with an outside passed pawn: the a-pawn either queens or drags the black king to the queenside, after which the white king collects the kingside pawns. White wins easily.",
+  "reference_lines": [
+   {
+    "moves": [
+     "a5",
+     "Kf6",
+     "a6"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Kh3",
+     "g5",
+     "a5"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf3",
+     "g5",
+     "a5"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Outside passed pawn",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "outside-passer-black",
+  "fen": "8/5pkp/6p1/7P/8/6P1/p4PK1/8 b - - 0 1",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "Black's a2-pawn cannot be stopped: the white king on g2 is far outside its square. Black can promote immediately or first improve on the kingside; either way Black is winning.",
+  "reference_lines": [
+   {
+    "moves": [
+     "g5",
+     "Kf3",
+     "Kf6"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "a1=Q",
+     "Kf3",
+     "g5"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "gxh5",
+     "Kf3",
+     "Kg6"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Outside passed pawn (Black)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "london-qb6",
+  "fen": "r1b1kbnr/pp2pppp/1qn5/3p4/2pP1B2/2P1P3/PPQ2PPP/RN2KBNR b KQkq - 1 6",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "OPENING",
+  "categories": [
+   "Positional",
+   "Tactical"
+  ],
+  "explanation": "London System after ...Qb6 and ...c4: Black has queenside space and the central break ...e5 gives enough activity. The engine's main line 6...e5 7.Bxe5 Bf5 8.Qc1 Nxe5 9.dxe5 f6 keeps the position balanced.",
+  "reference_lines": [
+   {
+    "moves": [
+     "e5",
+     "Bxe5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Nf6",
+     "Nd2"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "London System with ...Qb6 and ...c4",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null,
+   "moves_from_start": "1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.c3 Qb6 5.Qb3 c4 6.Qc2"
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "rook-two-pawns-up",
+  "fen": "8/5pk1/6p1/8/r7/P5P1/5PKP/R7 b - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "Rook endgame with White two pawns up: a passed a-pawn with the rook behind it plus a healthy kingside. Black's active rook in front of the passer cannot compensate; White's king comes to support the a-pawn and White wins.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kf6",
+     "h4",
+     "Ke5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "g5",
+     "Kf3",
+     "Kf6"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "f5",
+     "Kf3",
+     "Kf6"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Rook endgame, two extra pawns",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "back-rank-mate",
+  "fen": "6k1/4rppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Material is equal, but the black king has no escape square: 1.Rd8+ Re8 2.Rxe8# is a back-rank mate.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Rd8+",
+     "Re8",
+     "Rxe8#"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Back-rank mate",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "greek-gift",
+  "fen": "r1bq1rk1/pppnnppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 0 8",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Classic Greek gift: with no knight on f6 (the e5-pawn keeps it away) 8.Bxh7+! Kxh7 9.Ng5+ brings the queen to g4 or h5 with a decisive attack; after 9...Kg6 10.h4 the black king is caught in the open.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Bxh7+",
+     "Kxh7",
+     "Ng5+"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "a3",
+     "Bxc3+",
+     "bxc3"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "O-O",
+     "f6",
+     "a3"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Greek gift sacrifice",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "smothered",
+  "fen": "r6k/6pp/8/4N3/8/1Q6/6PP/7K w - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Smothered mate: 1.Nf7+ Kg8 2.Nh6+ (double check) Kh8 3.Qg8+! Rxg8 4.Nf7#. The black king is suffocated by its own rook and pawns.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Nf7+",
+     "Kg8",
+     "Nh6+",
+     "Kh8",
+     "Qg8+",
+     "Rxg8",
+     "Nf7#"
+    ],
+    "comment": "Engine main line"
+   }
+  ],
+  "source": {
+   "name": "Smothered mate",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "passed-pawn-black",
+  "fen": "6k1/5ppp/8/8/1p6/8/5PPP/6K1 w - - 0 1",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "EASY",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "Black's outside passed b-pawn queens: the white king on g1 is outside the square of the pawn (b4-b1-e1-e4), so it is too late whatever White plays.",
+  "reference_lines": [
+   {
+    "moves": [
+     "g4",
+     "b3",
+     "Kg2"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "g3",
+     "b3",
+     "g4"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Kf1",
+     "b3",
+     "g4"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Rule of the square",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "rook-endgame-extra-pawn",
+  "fen": "2r3k1/p4ppp/2p1p3/8/8/2P5/P4PPP/2R3K1 w - - 0 1",
+  "verdict": "EQUAL",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical",
+   "Defensive"
+  ],
+  "explanation": "Black is a pawn up, but the queenside pawns on a7 and c6 are isolated and weak, and White's rook gets to the 7th rank (Rd1-d7 or Rb1-b7). The extra pawn is hard to use: the position is close to equal.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Rd1",
+     "Rb8"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Rb1",
+     "Rd8"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Rook endgame, weak extra pawn",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "bad-bishop",
+  "fen": "8/1p3k2/p2b1p2/P2Pp1p1/1P2P1P1/3K1N2/8/8 w - - 0 1",
+  "verdict": "WHITE_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Positional",
+   "Technical"
+  ],
+  "explanation": "Good knight against bad bishop: Black's central and kingside pawns stand on dark squares (e5, f6, g5), the same colour as the bishop, which therefore has nothing to attack and nothing to defend. White's king marches to c4 and the knight heads for b3-c5 against the queenside pawns. White is winning.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kc4",
+     "Ke8",
+     "Nd2"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Kc3",
+     "Ke7",
+     "Nd2"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Good knight versus bad bishop",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "bad-bishop-black",
+  "fen": "8/8/3k1n2/1p2p1p1/p2pP1P1/P2B1P2/1P3K2/8 b - - 0 1",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Positional",
+   "Technical"
+  ],
+  "explanation": "Good knight against bad bishop with colours reversed: White's pawns on e4, f3 and g4 stand on the bishop's own colour, so the light-squared bishop is passive. Black's king goes to c5 or c6 and the knight to b6-c4 against the queenside. Black is winning.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Kc6",
+     "Ke1",
+     "Nd7"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Kc5",
+     "Ke2",
+     "Nd7"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Good knight versus bad bishop (Black)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "greek-gift-black",
+  "fen": "r1bqk2r/ppp2ppp/2nb1n2/1B1p4/3Pp3/4P3/PPPNNPPP/R1BQ1RK1 b kq - 0 8",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "ADVANCED",
+  "game_phase": "MIDDLEGAME",
+  "categories": [
+   "Tactical"
+  ],
+  "explanation": "Greek gift with colours reversed: 8...Bxh2+! 9.Kxh2 Ng4+ 10.Kg3 h5! and Black's attack against the white king is decisive.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Bxh2+",
+     "Kxh2",
+     "Ng4+"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "a6",
+     "Bxc6+",
+     "bxc6"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "O-O",
+     "f3",
+     "a6"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Greek gift sacrifice (Black)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ },
+ {
+  "id": "lucena-black",
+  "fen": "2r5/R7/8/8/8/8/1p6/1k1K4 b - - 0 1",
+  "verdict": "BLACK_BETTER",
+  "difficulty": "INTERMEDIATE",
+  "game_phase": "ENDGAME",
+  "categories": [
+   "Technical"
+  ],
+  "explanation": "Lucena position with colours reversed: Black's king shelters in front of its pawn on b2 and the white king is cut off. Black wins with the bridge technique: drive the king away with ...Rd8+ and bring the rook to the 4th rank (...Rd5) to block the checks.",
+  "reference_lines": [
+   {
+    "moves": [
+     "Rd8+",
+     "Ke2",
+     "Rd5"
+    ],
+    "comment": "Engine main line"
+   },
+   {
+    "moves": [
+     "Rc6",
+     "Rb7",
+     "Rd6+"
+    ],
+    "comment": null
+   },
+   {
+    "moves": [
+     "Rc5",
+     "Kd2",
+     "Rc2+"
+    ],
+    "comment": null
+   }
+  ],
+  "source": {
+   "name": "Lucena position (Black)",
+   "license": "Original ChessSense compilation; positions are standard chess knowledge (no third-party database)",
+   "url": null
+  },
+  "verification": {
+   "status": "ENGINE_CHECKED",
+   "notes": "Engine-checked by the dataset tooling; awaiting human review before HUMAN_APPROVED."
+  }
+ }
+]

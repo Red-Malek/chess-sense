@@ -1,0 +1,62 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="profile-title">
+    <h1 id="profile-title">Your profile</h1>
+    @if (auth.user(); as user) {
+      <dl class="profile-facts">
+        <div><dt>Username</dt><dd>{{ user.username }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Role</dt><dd>{{ user.role === 'ADMIN' ? 'Administrator' : 'Player' }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ user.createdAt | date: 'mediumDate' }}</dd></div>
+      </dl>
+    }
+  </section>
+
+  <form class="auth-card" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+    <h2>Change username</h2>
+    <label class="field">
+      <span>Username</span>
+      <input type="text" formControlName="username" autocomplete="username" />
+      @if (profileForm.controls.username.touched && profileForm.controls.username.invalid) {
+        <small class="field-error">3–30 characters: letters, digits, _ . or -</small>
+      }
+    </label>
+    @if (profileError(); as message) {
+      <p class="auth-error" role="alert">{{ message }}</p>
+    }
+    @if (profileMessage(); as message) {
+      <p class="auth-ok" role="status">{{ message }}</p>
+    }
+    <button type="submit" class="auth-submit">Save</button>
+  </form>
+
+  <form class="auth-card" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+    <h2>Change password</h2>
+    <label class="field">
+      <span>Current password</span>
+      <input type="password" formControlName="currentPassword" autocomplete="current-password" />
+    </label>
+    <label class="field">
+      <span>New password</span>
+      <input type="password" formControlName="newPassword" autocomplete="new-password" />
+      @if (passwordForm.controls.newPassword.touched && passwordForm.controls.newPassword.invalid) {
+        <small class="field-error">At least 8 characters.</small>
+      }
+    </label>
+    <label class="field">
+      <span>Confirm new password</span>
+      <input type="password" formControlName="confirm" autocomplete="new-password" />
+      @if (passwordForm.controls.confirm.touched && passwordForm.hasError('fieldsMismatch')) {
+        <small class="field-error">The passwords do not match.</small>
+      }
+    </label>
+    @if (passwordError(); as message) {
+      <p class="auth-error" role="alert">{{ message }}</p>
+    }
+    @if (passwordMessage(); as message) {
+      <p class="auth-ok" role="status">{{ message }}</p>
+    }
+    <button type="submit" class="auth-submit">Change password</button>
+  </form>
+
+  <button type="button" class="auth-signout" (click)="signOut()">Log out</button>
+</main>

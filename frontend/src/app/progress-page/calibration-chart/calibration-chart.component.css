@@ -1,0 +1,77 @@
+.legend {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.key {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.35rem;
+  border-radius: 3px;
+  vertical-align: -0.1rem;
+}
+
+.buckets {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bucket {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 8.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bucket.thin {
+  opacity: 0.6;
+}
+
+.range {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.bar {
+  min-height: 1.1rem;
+  padding: 0 0.35rem;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}
+
+.stated,
+.key.stated {
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+.actual,
+.key.actual {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.meta {
+  display: grid;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.label {
+  color: var(--text);
+  font-weight: 600;
+}

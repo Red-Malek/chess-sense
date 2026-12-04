@@ -14,6 +14,11 @@ import com.chesssense.backend.entity.Position;
 import com.chesssense.backend.entity.SessionPosition;
 import com.chesssense.backend.entity.User;
 import com.chesssense.backend.exception.BadRequestException;
+import com.chesssense.backend.entity.Category;
+import com.chesssense.backend.entity.Difficulty;
+import com.chesssense.backend.entity.GamePhase;
+import com.chesssense.backend.entity.TrainingSession;
+import com.chesssense.backend.repository.CategoryRepository;
 import com.chesssense.backend.repository.EvaluationRepository;
 import com.chesssense.backend.repository.SessionPositionRepository;
 import com.chesssense.backend.repository.TrainingSessionRepository;
@@ -32,6 +37,7 @@ class SessionServiceTest {
     private EvaluationRepository evaluations;
     private EligiblePositions eligible;
     private CurrentUserProvider currentUser;
+    private CategoryRepository categories;
 
     @BeforeEach
     void setUp() {
@@ -40,6 +46,7 @@ class SessionServiceTest {
         evaluations = mock(EvaluationRepository.class);
         eligible = mock(EligiblePositions.class);
         currentUser = mock(CurrentUserProvider.class);
+        categories = mock(CategoryRepository.class);
 
         User user = new User();
         ReflectionTestUtils.setField(user, "id", 1L);
@@ -48,7 +55,8 @@ class SessionServiceTest {
     }
 
     private SessionService service(long seed) {
-        return new SessionService(sessions, sessionPositions, evaluations, eligible, currentUser, new Random(seed));
+        return new SessionService(sessions, sessionPositions, evaluations, eligible, currentUser, categories,
+            new Random(seed));
     }
 
     private static List<Position> pool(int n) {
@@ -129,7 +137,7 @@ class SessionServiceTest {
         List<Long> first = savedSelection().stream().map(sp -> sp.getPosition().getId()).toList();
 
         SessionPositionRepository second = mock(SessionPositionRepository.class);
-        new SessionService(sessions, second, evaluations, eligible, currentUser, new Random(42))
+        new SessionService(sessions, second, evaluations, eligible, currentUser, categories, new Random(42))
             .create(request(5));
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Iterable<SessionPosition>> captor =
@@ -139,5 +147,34 @@ class SessionServiceTest {
         captor.getValue().forEach(sp -> again.add(sp.getPosition().getId()));
 
         assertThat(again).isEqualTo(first);
+    }
+
+    @Test
+    void storesTheConfigurationTheSessionWasCreatedWith() {
+        when(eligible.find(any(), any(), any())).thenReturn(pool(10));
+        Category tactical = new Category();
+        ReflectionTestUtils.setField(tactical, "id", 7L);
+        tactical.setName("Tactical");
+        when(categories.findAllById(any())).thenReturn(List.of(tactical));
+
+        SessionResponse response = service(1).create(
+            new SessionCreateRequest(java.util.Set.of(7L), Difficulty.ADVANCED, GamePhase.ENDGAME, 5));
+
+        ArgumentCaptor<TrainingSession> captor = ArgumentCaptor.forClass(TrainingSession.class);
+        verify(sessions).save(captor.capture());
+        assertThat(captor.getValue().getDifficultyFilter()).isEqualTo(Difficulty.ADVANCED);
+        assertThat(captor.getValue().getGamePhaseFilter()).isEqualTo(GamePhase.ENDGAME);
+        assertThat(captor.getValue().getCategoryFilter()).extracting(Category::getName).containsExactly("Tactical");
+        assertThat(response.configuration().difficulty()).isEqualTo(Difficulty.ADVANCED);
+        assertThat(response.configuration().categories()).extracting("name").containsExactly("Tactical");
+    }
+
+    @Test
+    void openFiltersAreStoredAsUnrestricted() {
+        when(eligible.find(any(), any(), any())).thenReturn(pool(10));
+        SessionResponse response = service(1).create(request(5));
+        assertThat(response.configuration().categories()).isEmpty();
+        assertThat(response.configuration().difficulty()).isNull();
+        assertThat(response.configuration().gamePhase()).isNull();
     }
 }

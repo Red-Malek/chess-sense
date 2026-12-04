@@ -55,10 +55,10 @@
               emptyText="Move a piece on the board to start your line."
             />
             <div class="actions">
-              <button type="button" class="ghost" (click)="undo()" [disabled]="lineMoves().length === 0">
+              <button type="button" class="ghost" (click)="undo()" [disabled]="lineLength() === 0">
                 Undo
               </button>
-              <button type="button" class="ghost" (click)="reset()" [disabled]="lineMoves().length === 0">
+              <button type="button" class="ghost" (click)="reset()" [disabled]="lineLength() === 0">
                 Reset
               </button>
             </div>
@@ -69,7 +69,7 @@
               type="button"
               class="primary"
               (click)="submit(true)"
-              [disabled]="lineMoves().length === 0 || training.submitting()"
+              [disabled]="lineLength() === 0 || training.submitting()"
             >
               Submit evaluation
             </button>
@@ -78,6 +78,7 @@
             </button>
           }
           @case ('submitted') {
+            <h2 class="sub-title">Your submitted line</h2>
             <app-move-list
               [moves]="sans()"
               [firstMoveNumber]="numbering().firstMoveNumber"
@@ -92,11 +93,26 @@
                 aria-live="polite"
               >
                 <p class="reference-verdict">
-                  <strong>{{ result.correct ? 'Correct' : 'Not quite' }}</strong>
+                  <strong>Verdict: {{ result.correct ? 'Correct' : 'Not quite' }}</strong>
                   · Reference answer: {{ result.correctVerdict | verdictLabel }}
                 </p>
                 <p class="reference-text">{{ result.explanation }}</p>
               </section>
+              <app-reference-lines
+                [status]="result.lineStatus"
+                [lines]="result.referenceLines"
+                [matchedIndex]="result.matchedReferenceLineIndex"
+                [firstMoveNumber]="numbering().firstMoveNumber"
+                [blackFirst]="numbering().blackFirst"
+                [selected]="previewIndex()"
+                (preview)="previewIndex.set($event)"
+              />
+              @if (result.referenceReviewSuggested) {
+                <p class="hint">
+                  Your line is an accepted reference line but your verdict differs from the
+                  reference verdict. This position has been flagged for review.
+                </p>
+              }
             }
             @if (training.session(); as session) {
               @if (session.status === 'COMPLETED') {

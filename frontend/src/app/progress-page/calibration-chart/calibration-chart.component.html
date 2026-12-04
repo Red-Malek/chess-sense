@@ -1,0 +1,25 @@
+<div class="legend" aria-hidden="true">
+  <span><i class="key stated"></i>Average stated confidence</span>
+  <span><i class="key actual"></i>Actual accuracy</span>
+</div>
+<ul class="buckets">
+  @for (b of buckets(); track b.minConfidence) {
+    <li class="bucket" [class.thin]="b.count < minimumPerGroup()">
+      <div class="range">{{ b.minConfidence }}–{{ b.maxConfidence }}%</div>
+      <div class="bars">
+        <div class="bar stated" [style.width.%]="b.averageConfidence ?? 0"
+             [attr.aria-label]="'Stated ' + (b.averageConfidence ?? 0) + '%'">
+          {{ b.averageConfidence === null ? '' : b.averageConfidence + '%' }}
+        </div>
+        <div class="bar actual" [style.width.%]="b.accuracy ?? 0"
+             [attr.aria-label]="'Accuracy ' + (b.accuracy ?? 0) + '%'">
+          {{ b.accuracy === null ? '' : b.accuracy + '%' }}
+        </div>
+      </div>
+      <div class="meta">
+        <span>{{ b.count }} answer{{ b.count === 1 ? '' : 's' }}</span>
+        <span class="label">{{ b.label | calibrationLabel }}</span>
+      </div>
+    </li>
+  }
+</ul>

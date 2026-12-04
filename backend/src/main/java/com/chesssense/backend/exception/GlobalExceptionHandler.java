@@ -19,6 +19,11 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.NOT_FOUND, "Resource not found", ex.getMessage());
     }
 
+    @ExceptionHandler(UnauthorizedException.class)
+    ProblemDetail unauthorized(UnauthorizedException ex) {
+        return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", ex.getMessage());
+    }
+
     @ExceptionHandler(ConflictException.class)
     ProblemDetail conflict(ConflictException ex) {
         return problem(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
@@ -27,6 +32,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     ProblemDetail badRequest(BadRequestException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Bad request", ex.getMessage());
+    }
+
+    @ExceptionHandler(ImportValidationException.class)
+    ProblemDetail importValidation(ImportValidationException ex) {
+        ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, "Import rejected", ex.getMessage());
+        pd.setProperty("problems", ex.problems());
+        return pd;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

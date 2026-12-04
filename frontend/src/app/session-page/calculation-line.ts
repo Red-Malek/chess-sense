@@ -57,3 +57,19 @@ export class CalculationLine {
     this._fen.set(this.chess.fen());
   }
 }
+
+/**
+ * The FEN reached by playing UCI moves from a start FEN, used to preview a revealed reference
+ * line. Stops at the first move chess.js rejects, so a bad line never breaks the board.
+ */
+export function fenAfterUci(startFen: string, uciMoves: readonly string[]): string {
+  const chess = new Chess(startFen);
+  for (const uci of uciMoves) {
+    try {
+      chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+    } catch {
+      break;
+    }
+  }
+  return chess.fen();
+}

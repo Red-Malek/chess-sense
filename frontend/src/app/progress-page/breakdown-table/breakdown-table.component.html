@@ -1,0 +1,31 @@
+<section class="breakdown">
+  <h2>{{ heading() }}</h2>
+  @if (rows().length === 0) {
+    <p class="empty">No answers yet.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ heading() }}</th>
+          <th scope="col">Answers</th>
+          <th scope="col">Accuracy</th>
+          <th scope="col">Avg. confidence</th>
+          <th scope="col">Calibration</th>
+          <th scope="col">Lines accepted</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.key) {
+          <tr>
+            <th scope="row">{{ labels()[row.key] ?? row.key }}</th>
+            <td>{{ row.count }}</td>
+            <td>{{ row.accuracy ?? '—' }}{{ row.accuracy === null ? '' : '%' }}</td>
+            <td>{{ row.averageConfidence ?? '—' }}{{ row.averageConfidence === null ? '' : '%' }}</td>
+            <td>{{ row.label | calibrationLabel }}</td>
+            <td>{{ row.linesAccepted }} / {{ row.linesSubmitted }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

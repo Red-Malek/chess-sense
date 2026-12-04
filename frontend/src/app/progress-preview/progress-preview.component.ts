@@ -1,25 +1,20 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SessionService } from '../services/session.service';
+import { ProgressTotals } from '../models/progress.model';
+import { CalibrationLabelPipe } from '../pipes/calibration-label.pipe';
 
+/** Small summary card on the home page. The numbers come from GET /api/progress via the parent. */
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, CalibrationLabelPipe],
   selector: 'app-progress-preview',
   templateUrl: './progress-preview.component.html',
   styleUrl: './progress-preview.component.css',
 })
 export class ProgressPreviewComponent {
-  private readonly session = inject(SessionService);
-
   readonly loggedIn = input(false);
+  readonly totals = input<ProgressTotals | null>(null);
 
-  protected readonly answered = this.session.answerCount;
-
-  protected readonly averageConfidence = computed(() => {
-    const answers = this.session.answers();
-    if (!answers.length) return null;
-    return Math.round(answers.reduce((sum, a) => sum + a.confidence, 0) / answers.length);
-  });
-
-  protected readonly hasData = computed(() => this.loggedIn() && this.answered() > 0);
+  protected readonly hasData = computed(
+    () => this.loggedIn() && (this.totals()?.evaluatedPositions ?? 0) > 0,
+  );
 }

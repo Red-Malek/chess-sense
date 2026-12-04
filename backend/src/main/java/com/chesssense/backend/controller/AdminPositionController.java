@@ -1,7 +1,10 @@
 package com.chesssense.backend.controller;
 
 import com.chesssense.backend.dto.PositionAdminResponse;
+import com.chesssense.backend.dto.PositionImportReport;
+import com.chesssense.backend.dto.PositionImportRequest;
 import com.chesssense.backend.dto.PositionRequest;
+import com.chesssense.backend.service.PositionImportService;
 import com.chesssense.backend.service.PositionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -28,9 +31,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminPositionController {
 
     private final PositionService service;
+    private final PositionImportService importer;
 
-    public AdminPositionController(PositionService service) {
+    public AdminPositionController(PositionService service, PositionImportService importer) {
         this.service = service;
+        this.importer = importer;
+    }
+
+    @Operation(summary = "Import curated positions (all-or-nothing)",
+        description = "Validates every item first: playable FEN, legal reference lines, known categories, "
+            + "no duplicate FEN in the file. Any problem rejects the whole file with a list of problems. "
+            + "Positions whose FEN already exists are skipped, never overwritten.")
+    @ApiResponse(responseCode = "200", description = "Imported; skipped positions are listed")
+    @ApiResponse(responseCode = "400", description = "Problems found, nothing imported")
+    @PostMapping("/import")
+    public PositionImportReport importPositions(@Valid @RequestBody PositionImportRequest request) {
+        return importer.importPositions(request);
     }
 
     @Operation(summary = "List positions with reference answers")

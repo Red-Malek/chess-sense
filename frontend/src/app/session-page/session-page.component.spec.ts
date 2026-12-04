@@ -23,6 +23,7 @@ class BoardStubComponent {
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SECOND = '8/8/8/8/8/5k2/8/K1N5 w - - 0 1';
+const AFTER_E4 = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 
 const SESSION: SessionSummary = {
   id: 7,
@@ -32,6 +33,7 @@ const SESSION: SessionSummary = {
   answeredCount: 0,
   createdAt: '2026-01-01T10:00:00Z',
   completedAt: null,
+  configuration: { categories: [], difficulty: null, gamePhase: null },
 };
 
 const view = (index: number): SessionPositionView => ({
@@ -61,6 +63,11 @@ const evaluation = (index: number, over: Partial<EvaluationResult> = {}): Evalua
   correct: false,
   explanation: 'Material is level.',
   sessionCompleted: false,
+  lineStatus: 'NOT_SUBMITTED',
+  submittedLine: [],
+  matchedReferenceLineIndex: null,
+  referenceLines: [],
+  referenceReviewSuggested: false,
   ...over,
 });
 
@@ -180,13 +187,23 @@ describe('SessionPageComponent', () => {
     const req = http.expectOne('/api/session-positions/100/evaluation');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(
-      expect.objectContaining({ verdict: 'WHITE_BETTER', confidence: 80 }),
+      expect.objectContaining({ verdict: 'WHITE_BETTER', confidence: 80, line: ['e2e4'] }),
     );
-    req.flush(evaluation(0));
+    req.flush(
+      evaluation(0, {
+        lineStatus: 'NOT_ACCEPTED',
+        submittedLine: [{ uci: 'e2e4', san: 'e4', fenAfter: AFTER_E4 }],
+        referenceLines: [
+          { index: 0, moves: [{ uci: 'd2d4', san: 'd4', fenAfter: null }], comment: 'Main line' },
+        ],
+      }),
+    );
     await settle();
 
     expect(text()).toContain('Evaluation recorded');
     expect(text()).toContain('Not quite');
+    expect(text()).toContain('does not match any accepted reference line');
+    expect(text()).toContain('Main line');
     expect(text()).toContain('Reference answer: Equal');
     expect(text()).toContain('Material is level.');
     expect(board().interactive()).toBe(false);
@@ -248,5 +265,47 @@ describe('SessionPageComponent', () => {
     await settle();
     expect(board().fen().split(' ')[0]).toBe(START.split(' ')[0]);
     expect(button('Submit evaluation').disabled).toBe(true);
+  });
+
+  it('reports an accepted line separately from the verdict and previews reference lines', async () => {
+    await open();
+    await lockAnswer();
+    board().tryMove()('d2', 'd4');
+    await settle();
+    button('Submit evaluation').click();
+    http.expectOne('/api/session-positions/100/evaluation').flush(
+      evaluation(0, {
+        correct: false,
+        lineStatus: 'ACCEPTED',
+        matchedReferenceLineIndex: 1,
+        referenceReviewSuggested: true,
+        submittedLine: [{ uci: 'd2d4', san: 'd4', fenAfter: 'x' }],
+        referenceLines: [
+          { index: 0, moves: [{ uci: 'e2e4', san: 'e4', fenAfter: null }], comment: null },
+          { index: 1, moves: [{ uci: 'd2d4', san: 'd4', fenAfter: null }], comment: null },
+        ],
+      }),
+    );
+    await settle();
+
+    expect(text()).toContain('Verdict: Not quite');
+    expect(text()).toContain('Your line matches accepted line 2.');
+    expect(text()).toContain('flagged for review');
+
+    button('Show on board').click();
+    await settle();
+    expect(board().fen()).toContain('4P3'); // line 1: 1.e4
+    expect(button('Hide on board')).toBeTruthy();
+  });
+
+  it('says so when no line was submitted', async () => {
+    await open();
+    await lockAnswer();
+    button('Skip proof').click();
+    const req = http.expectOne('/api/session-positions/100/evaluation');
+    expect(req.request.body.line).toBeUndefined();
+    req.flush(evaluation(0));
+    await settle();
+    expect(text()).toContain('You did not submit a calculation line.');
   });
 });

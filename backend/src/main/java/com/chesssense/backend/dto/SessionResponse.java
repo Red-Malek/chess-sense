@@ -12,5 +12,6 @@ public record SessionResponse(
     int positionCount,
     int answeredCount,
     Instant createdAt,
-    Instant completedAt) {
+    Instant completedAt,
+    SessionConfiguration configuration) {
 }

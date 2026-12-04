@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './auth/auth.guard';
 
 const placeholder = (title: string) => ({
   loadComponent: () =>
@@ -13,30 +14,55 @@ export const routes: Routes = [
     loadComponent: () => import('./home-page/home-page.component').then((m) => m.HomePageComponent),
   },
   {
-    path: 'setup',
+    path: 'sign-in',
+    canActivate: [guestGuard],
     loadComponent: () =>
-      import('./setup-page/setup-page.component').then((m) => m.SetupPageComponent),
-  },
-  { path: 'session', pathMatch: 'full', redirectTo: 'setup' },
-  {
-    path: 'session/:id',
-    loadComponent: () =>
-      import('./session-page/session-page.component').then((m) => m.SessionPageComponent),
+      import('./sign-in-page/sign-in-page.component').then((m) => m.SignInPageComponent),
   },
   {
-    path: 'session/:id/results',
+    path: 'sign-up',
+    canActivate: [guestGuard],
     loadComponent: () =>
-      import('./results-page/results-page.component').then((m) => m.ResultsPageComponent),
+      import('./sign-up-page/sign-up-page.component').then((m) => m.SignUpPageComponent),
   },
   {
-    path: 'history',
-    loadComponent: () =>
-      import('./history-page/history-page.component').then((m) => m.HistoryPageComponent),
+    // everything below belongs to a signed-in player
+    path: '',
+    canActivateChild: [authGuard],
+    children: [
+      {
+        path: 'setup',
+        loadComponent: () =>
+          import('./setup-page/setup-page.component').then((m) => m.SetupPageComponent),
+      },
+      { path: 'session', pathMatch: 'full', redirectTo: 'setup' },
+      {
+        path: 'session/:id',
+        loadComponent: () =>
+          import('./session-page/session-page.component').then((m) => m.SessionPageComponent),
+      },
+      {
+        path: 'session/:id/results',
+        loadComponent: () =>
+          import('./results-page/results-page.component').then((m) => m.ResultsPageComponent),
+      },
+      {
+        path: 'history',
+        loadComponent: () =>
+          import('./history-page/history-page.component').then((m) => m.HistoryPageComponent),
+      },
+      {
+        path: 'progress',
+        loadComponent: () =>
+          import('./progress-page/progress-page.component').then((m) => m.ProgressPageComponent),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./profile-page/profile-page.component').then((m) => m.ProfilePageComponent),
+      },
+    ],
   },
-  { path: 'progress', ...placeholder('Progress') },
   { path: 'guide', ...placeholder('Guide') },
-  { path: 'sign-in', ...placeholder('Sign In') },
-  { path: 'sign-up', ...placeholder('Sign Up') },
-  { path: 'profile', ...placeholder('Profile') },
   { path: '**', redirectTo: '' },
 ];

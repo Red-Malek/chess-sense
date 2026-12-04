@@ -13,6 +13,7 @@ const session = (over: Partial<SessionSummary>): SessionSummary => ({
   answeredCount: 3,
   createdAt: '2026-01-01T10:00:00Z',
   completedAt: null,
+  configuration: { categories: [], difficulty: null, gamePhase: null },
   ...over,
 });
 
@@ -39,6 +40,7 @@ describe('HistoryPageComponent', () => {
     expect(text).toContain('3 / 5 answered');
     expect(text).toContain('Completed');
     expect(text).toContain('In progress');
+    expect(text).toContain('All categories · All levels · All phases');
     expect(el.querySelector('a[href="/session/2/results"]')).toBeTruthy();
     expect(el.querySelector('a[href="/session/1"]')).toBeTruthy();
   });

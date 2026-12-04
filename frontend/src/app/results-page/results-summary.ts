@@ -14,6 +14,10 @@ export interface ResultsSummary {
   gap: number;
   /** Null when nothing has been answered. Within 5 points counts as well calibrated. */
   calibration: Calibration | null;
+  /** Answers that came with a calculation line. */
+  linesSubmitted: number;
+  /** Submitted lines that matched an accepted reference line. Independent of `correct`. */
+  linesAccepted: number;
 }
 
 const TOLERANCE = 5;
@@ -21,7 +25,17 @@ const TOLERANCE = 5;
 export function summarize(results: readonly EvaluationResult[], total: number): ResultsSummary {
   const answered = results.length;
   if (answered === 0) {
-    return { answered, total, correct: 0, accuracy: 0, averageConfidence: 0, gap: 0, calibration: null };
+    return {
+      answered,
+      total,
+      correct: 0,
+      accuracy: 0,
+      averageConfidence: 0,
+      gap: 0,
+      calibration: null,
+      linesSubmitted: 0,
+      linesAccepted: 0,
+    };
   }
   const correct = results.filter((r) => r.correct).length;
   const accuracy = Math.round((correct / answered) * 100);
@@ -29,5 +43,17 @@ export function summarize(results: readonly EvaluationResult[], total: number): 
   const gap = averageConfidence - accuracy;
   const calibration: Calibration =
     gap > TOLERANCE ? 'overconfident' : gap < -TOLERANCE ? 'underconfident' : 'well-calibrated';
-  return { answered, total, correct, accuracy, averageConfidence, gap, calibration };
+  const linesSubmitted = results.filter((r) => r.lineStatus !== 'NOT_SUBMITTED').length;
+  const linesAccepted = results.filter((r) => r.lineStatus === 'ACCEPTED').length;
+  return {
+    answered,
+    total,
+    correct,
+    accuracy,
+    averageConfidence,
+    gap,
+    calibration,
+    linesSubmitted,
+    linesAccepted,
+  };
 }
