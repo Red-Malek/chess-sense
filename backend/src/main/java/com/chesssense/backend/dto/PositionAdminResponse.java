@@ -15,5 +15,6 @@ public record PositionAdminResponse(
     Verdict correctVerdict,
     String explanation,
     List<CategoryResponse> categories,
-    List<ReferenceLineResponse> referenceLines) {
+    List<ReferenceLineResponse> referenceLines,
+    ProvenanceResponse provenance) {
 }

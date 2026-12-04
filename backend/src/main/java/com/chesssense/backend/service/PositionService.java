@@ -3,6 +3,8 @@ package com.chesssense.backend.service;
 import com.chesssense.backend.dto.PositionAdminResponse;
 import com.chesssense.backend.dto.PositionPlayResponse;
 import com.chesssense.backend.dto.PositionRequest;
+import com.chesssense.backend.dto.ProvenanceRequest;
+import com.chesssense.backend.entity.VerificationStatus;
 import com.chesssense.backend.entity.Category;
 import com.chesssense.backend.entity.Position;
 import com.chesssense.backend.entity.PositionReferenceLine;
@@ -98,6 +100,31 @@ public class PositionService {
         position.setCorrectVerdict(request.correctVerdict());
         position.setExplanation(request.explanation().trim());
         position.setCategories(resolveCategories(request.categoryIds()));
+        if (request.provenance() != null) {
+            applyProvenance(position, request.provenance());
+        }
+    }
+
+    /** Source and verification fields; also used by the import. */
+    static void applyProvenance(Position position, ProvenanceRequest p) {
+        position.setSource(p.source() == null || p.source().isBlank() ? "manual" : p.source().trim());
+        position.setSourceUrl(blankToNull(p.sourceUrl()));
+        position.setLicense(blankToNull(p.license()));
+        position.setVerificationStatus(p.verificationStatus() == null
+            ? VerificationStatus.UNVERIFIED : p.verificationStatus());
+        position.setVerificationNotes(blankToNull(p.verificationNotes()));
+        position.setEngineName(blankToNull(p.engineName()));
+        position.setEngineDepth(p.engineDepth());
+        position.setEngineEvalCp(p.engineEvalCp());
+        position.setEngineMate(p.engineMate());
+        position.setEnginePv(blankToNull(p.enginePv()));
+        if ((p.engineEvalCp() != null || p.engineMate() != null) && position.getEngineName() == null) {
+            throw new BadRequestException("An engine score needs the engine name");
+        }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     /**

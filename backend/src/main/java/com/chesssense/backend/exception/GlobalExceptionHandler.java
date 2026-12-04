@@ -34,6 +34,13 @@ public class GlobalExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Bad request", ex.getMessage());
     }
 
+    @ExceptionHandler(ImportValidationException.class)
+    ProblemDetail importValidation(ImportValidationException ex) {
+        ProblemDetail pd = problem(HttpStatus.BAD_REQUEST, "Import rejected", ex.getMessage());
+        pd.setProperty("problems", ex.problems());
+        return pd;
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail validation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new LinkedHashMap<>();

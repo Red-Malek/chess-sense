@@ -22,5 +22,7 @@ public record PositionRequest(
     @NotBlank @Size(max = 2000) String explanation,
     @NotEmpty Set<Long> categoryIds,
     @Schema(description = "One or more accepted reference lines; each move must be legal from the FEN")
-    @NotEmpty @Size(max = 10) List<@Valid ReferenceLineRequest> referenceLines) {
+    @NotEmpty @Size(max = 10) List<@Valid ReferenceLineRequest> referenceLines,
+    @Schema(description = "Optional source and verification data; omitted on update = unchanged")
+    @Valid ProvenanceRequest provenance) {
 }

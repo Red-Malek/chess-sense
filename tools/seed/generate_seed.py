@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Generate a Flyway seed migration from tools/seed/positions.csv.
 
+SUPERSEDED by tools/dataset/build_dataset.py, which also validates and stores the accepted
+reference lines that every position now needs, and records source and engine verification.
+Kept for reference. It no longer has a default migration version: V6 was never committed and
+V7 already exists, so Flyway would refuse a new V6 on any database that has V7 applied.
+
 CSV columns (header required):
   fen          full 6-field FEN
   difficulty   EASY | INTERMEDIATE | ADVANCED
@@ -13,8 +18,7 @@ The checks here are structural only. They do NOT prove a verdict is right: verif
 reference evaluation with an engine and your own judgement before committing.
 
 Usage:
-  python3 tools/seed/generate_seed.py                 # writes V6__seed_positions.sql
-  python3 tools/seed/generate_seed.py --version 7 --name add_more_positions
+  python3 tools/seed/generate_seed.py --version 12 --name add_more_positions
   python3 tools/seed/generate_seed.py --check         # validate and report only
 """
 import argparse
@@ -79,7 +83,7 @@ def sql(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default="tools/seed/positions.csv")
-    ap.add_argument("--version", type=int, default=6)
+    ap.add_argument("--version", type=int, help="new Flyway version, higher than every existing one")
     ap.add_argument("--name", default="seed_positions")
     ap.add_argument("--outdir", default="backend/src/main/resources/db/migration")
     ap.add_argument("--check", action="store_true", help="validate only, write nothing")
@@ -141,6 +145,8 @@ def main():
 
     if args.check:
         return
+    if args.version is None:
+        sys.exit("--version is required (use a version higher than every existing migration)")
 
     out = Path(args.outdir) / f"V{args.version}__{args.name}.sql"
     if out.exists() and not args.force:
