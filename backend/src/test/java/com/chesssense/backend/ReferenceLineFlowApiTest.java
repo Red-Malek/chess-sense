@@ -89,7 +89,11 @@ class ReferenceLineFlowApiTest {
         long sessionId = id(mvc.perform(asPlayer(post("/api/sessions"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"categoryIds\":[" + categoryId + "],\"count\":1}"))
-            .andExpect(status().isCreated()).andReturn(), "$.id");
+            .andExpect(status().isCreated())
+            // the session remembers its configuration
+            .andExpect(jsonPath("$.configuration.categories[0].id").value((int) categoryId))
+            .andExpect(jsonPath("$.configuration.difficulty").doesNotExist())
+            .andReturn(), "$.id");
 
         return id(mvc.perform(asPlayer(get("/api/sessions/{id}/positions/0", sessionId)))
             .andExpect(status().isOk())

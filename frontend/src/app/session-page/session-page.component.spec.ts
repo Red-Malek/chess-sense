@@ -33,6 +33,7 @@ const SESSION: SessionSummary = {
   answeredCount: 0,
   createdAt: '2026-01-01T10:00:00Z',
   completedAt: null,
+  configuration: { categories: [], difficulty: null, gamePhase: null },
 };
 
 const view = (index: number): SessionPositionView => ({

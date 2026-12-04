@@ -5,6 +5,7 @@ import { ClockPipe } from '../pipes/clock.pipe';
 import { LineStatusLabelPipe } from '../pipes/line-status-label.pipe';
 import { VerdictLabelPipe } from '../pipes/verdict-label.pipe';
 import { TrainingSessionService } from '../services/training-session.service';
+import { describeConfiguration } from '../history-page/session-configuration';
 import { summarize } from './results-summary';
 
 @Component({
@@ -18,6 +19,7 @@ export class ResultsPageComponent {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly invalidId = signal(false);
+  protected readonly describe = describeConfiguration;
 
   protected readonly summary = computed(() =>
     summarize(this.training.resultList(), this.training.total()),

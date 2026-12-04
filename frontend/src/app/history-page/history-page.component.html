@@ -17,6 +17,7 @@
           <div class="info">
             <span class="date">{{ s.createdAt | date: 'medium' }}</span>
             <span class="count">{{ s.answeredCount }} / {{ s.positionCount }} answered</span>
+            <span class="count">{{ describe(s.configuration) }}</span>
           </div>
           <span class="status-chip" [class.done]="s.status === 'COMPLETED'">
             {{ s.status === 'COMPLETED' ? 'Completed' : 'In progress' }}

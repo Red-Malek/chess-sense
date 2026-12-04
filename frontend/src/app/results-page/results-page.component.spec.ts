@@ -14,6 +14,7 @@ const SESSION: SessionSummary = {
   answeredCount: 2,
   createdAt: '2026-01-01T10:00:00Z',
   completedAt: '2026-01-01T10:10:00Z',
+  configuration: { categories: [], difficulty: null, gamePhase: null },
 };
 
 const evaluation = (index: number, over: Partial<EvaluationResult>): EvaluationResult => ({

@@ -8,6 +8,7 @@
   } @else if (training.session(); as session) {
     <header class="head">
       <h1>Session results</h1>
+      <p class="note">{{ describe(session.configuration) }}</p>
       @if (session.status !== 'COMPLETED') {
         <p class="note">
           This session is not finished ({{ session.answeredCount }} of {{ session.positionCount }}

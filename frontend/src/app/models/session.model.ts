@@ -3,6 +3,13 @@ import { Verdict } from './verdict.model';
 
 export type SessionStatus = 'IN_PROGRESS' | 'COMPLETED';
 
+/** Filters a session was created with. Empty list / null = unrestricted. */
+export interface SessionConfiguration {
+  categories: { id: number; name: string; description: string | null }[];
+  difficulty: 'EASY' | 'INTERMEDIATE' | 'ADVANCED' | null;
+  gamePhase: 'OPENING' | 'MIDDLEGAME' | 'ENDGAME' | null;
+}
+
 /** A training session as the backend returns it (GET /api/sessions, /api/sessions/{id}). */
 export interface SessionSummary {
   id: number;
@@ -12,6 +19,7 @@ export interface SessionSummary {
   answeredCount: number;
   createdAt: string;
   completedAt: string | null;
+  configuration: SessionConfiguration;
 }
 
 /** Body of POST /api/sessions. Omitted filters mean "unrestricted". */
