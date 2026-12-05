@@ -69,6 +69,9 @@ public class EvaluationService {
         if (!session.getUser().getId().equals(currentUser.current().getId())) {
             throw notFound(sessionPositionId); // same response as a missing id
         }
+        if (session.getStatus() == SessionStatus.ABANDONED) {
+            throw new ConflictException("This session was ended; start a new one to keep training");
+        }
         if (evaluations.existsBySessionPositionId(sessionPositionId)) {
             throw new ConflictException("This position has already been answered");
         }

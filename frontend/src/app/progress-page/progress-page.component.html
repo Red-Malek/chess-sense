@@ -50,6 +50,29 @@
       </section>
 
       <section class="card">
+        <h2>Strengths by group</h2>
+        <p class="hint">
+          How often you were right (solid) next to the confidence you stated (dashed). Where the
+          dashed line reaches further out than the filled shape, you were overconfident.
+        </p>
+        <div class="tabs" role="tablist" aria-label="Group the chart by">
+          @for (g of radarGroups; track g.key) {
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              [class.active]="radarGroup() === g.key"
+              [attr.aria-selected]="radarGroup() === g.key"
+              (click)="radarGroup.set(g.key)"
+            >
+              {{ g.label }}
+            </button>
+          }
+        </div>
+        <app-radar-chart [axes]="radarAxes()" [minimumPerGroup]="p.thresholds.minimumPerGroup" />
+      </section>
+
+      <section class="card">
         <app-breakdown-table heading="Category" [rows]="p.byCategory" />
       </section>
       <section class="card">

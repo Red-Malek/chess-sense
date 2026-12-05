@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { BoardViewComponent } from '../board-view/board-view.component';
 import {
@@ -20,6 +20,10 @@ class BoardStubComponent {
   readonly interactive = input(false);
   readonly tryMove = input<(from: string, to: string) => boolean>(() => false);
 }
+
+/** Empty pages the router can navigate to in these tests. */
+@Component({ template: '' })
+class RoutedStubComponent {}
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const SECOND = '8/8/8/8/8/5k2/8/K1N5 w - - 0 1';
@@ -116,7 +120,11 @@ describe('SessionPageComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'session/:id', component: SessionPageComponent }]),
+        provideRouter([
+          { path: 'session/:id', component: SessionPageComponent },
+          { path: 'setup', component: RoutedStubComponent },
+          { path: 'history', component: RoutedStubComponent },
+        ]),
       ],
     })
       .overrideComponent(SessionPageComponent, {
@@ -296,6 +304,66 @@ describe('SessionPageComponent', () => {
     await settle();
     expect(board().fen()).toContain('4P3'); // line 1: 1.e4
     expect(button('Hide on board')).toBeTruthy();
+  });
+
+  it('shows which side is to move', async () => {
+    await open();
+    expect(text()).toContain('White to move');
+  });
+
+  describe('leaving the session', () => {
+    const backArrow = () => el().querySelector<HTMLButtonElement>('button.back')!;
+
+    it('asks for confirmation and keeps playing when cancelled', async () => {
+      await open();
+      backArrow().click();
+      await settle();
+      expect(text()).toContain('End this session?');
+      expect(text()).toContain('0 of 2 positions');
+
+      button('Keep playing').click();
+      await settle();
+      expect(text()).not.toContain('End this session?');
+      http.expectNone('/api/sessions/7/abandon');
+    });
+
+    it('ends the session on the server and goes to the setup page', async () => {
+      await open();
+      backArrow().click();
+      await settle();
+      button('End session').click();
+
+      const req = http.expectOne('/api/sessions/7/abandon');
+      expect(req.request.method).toBe('POST');
+      req.flush({ ...SESSION, status: 'ABANDONED' });
+      await settle();
+
+      expect(TestBed.inject(Router).url).toBe('/setup');
+    });
+
+    it('stays on the page and says so when ending fails', async () => {
+      await open();
+      backArrow().click();
+      await settle();
+      button('End session').click();
+      http
+        .expectOne('/api/sessions/7/abandon')
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(text()).toContain('Could not end the session');
+      expect(TestBed.inject(Router).url).toBe('/session/7');
+      expect(button('End session').disabled).toBe(false);
+    });
+
+    it('goes straight back to the history when the session is already finished', async () => {
+      await open([], 0, { ...SESSION, status: 'COMPLETED' });
+      backArrow().click();
+      await settle();
+
+      expect(text()).not.toContain('End this session?');
+      expect(TestBed.inject(Router).url).toBe('/history');
+    });
   });
 
   it('says so when no line was submitted', async () => {

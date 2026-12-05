@@ -45,6 +45,18 @@ describe('HistoryPageComponent', () => {
     expect(el.querySelector('a[href="/session/1"]')).toBeTruthy();
   });
 
+  it('marks ended sessions and links to their results only when something was answered', async () => {
+    const el = await create([
+      session({ id: 4, status: 'ABANDONED', answeredCount: 2 }),
+      session({ id: 3, status: 'ABANDONED', answeredCount: 0 }),
+    ]);
+
+    expect(el.textContent).toContain('Ended early');
+    expect(el.querySelector('a[href="/session/4/results"]')).toBeTruthy();
+    expect(el.querySelector('a[href="/session/3/results"]')).toBeNull();
+    expect(el.querySelector('a[href="/session/3"]')).toBeNull(); // no "Continue" for an ended session
+  });
+
   it('invites the player to start a session when there are none', async () => {
     const el = await create([]);
     expect(el.textContent).toContain('No sessions yet');
