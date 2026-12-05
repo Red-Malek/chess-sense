@@ -5,7 +5,24 @@
     <p class="status">Loading session…</p>
   } @else if (training.error(); as message) {
     <p class="status status-error">{{ message }}</p>
+  } @else if (training.session()?.status === 'ABANDONED') {
+    <section class="ended">
+      <p class="status">This session was ended early.</p>
+      <a class="primary" routerLink="/setup">Start a new session</a>
+    </section>
   } @else if (training.current(); as view) {
+    <header class="topbar">
+      <button type="button" class="back" (click)="back()" aria-label="Back" title="Back">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <span class="turn" [class.black]="turn() === 'black'" role="status">
+        <i class="disc" aria-hidden="true"></i>
+        {{ turn() === 'white' ? 'White' : 'Black' }} to move
+      </span>
+    </header>
+
     <div class="layout">
       <section class="board-col" aria-label="Chess position">
         <app-board-view
@@ -130,6 +147,27 @@
         </nav>
       </aside>
     </div>
+
+    @if (leaving()) {
+      <div class="backdrop" (click)="keepPlaying()"></div>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+        <h2 id="leave-title">End this session?</h2>
+        <p>
+          You answered {{ training.session()?.answeredCount }} of {{ training.total() }} positions.
+          Your answers are kept and still count in your progress. You can start a new session with
+          different filters.
+        </p>
+        @if (endError(); as message) {
+          <p class="submit-error" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+          <button type="button" class="ghost" (click)="keepPlaying()">Keep playing</button>
+          <button type="button" class="primary" (click)="endSession()" [disabled]="ending()">
+            End session
+          </button>
+        </div>
+      </section>
+    }
   } @else {
     <p class="status">Loading position…</p>
   }

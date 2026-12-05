@@ -9,11 +9,16 @@
     <header class="head">
       <h1>Session results</h1>
       <p class="note">{{ describe(session.configuration) }}</p>
-      @if (session.status !== 'COMPLETED') {
+      @if (session.status === 'IN_PROGRESS') {
         <p class="note">
           This session is not finished ({{ session.answeredCount }} of {{ session.positionCount }}
           answered).
           <a [routerLink]="['/session', session.id]">Continue</a>
+        </p>
+      } @else if (session.status === 'ABANDONED') {
+        <p class="note">
+          This session was ended early ({{ session.answeredCount }} of
+          {{ session.positionCount }} answered).
         </p>
       }
     </header>

@@ -136,6 +136,16 @@ class EvaluationServiceTest {
     }
 
     @Test
+    void rejectsAnswersForAnEndedSession() {
+        session.setStatus(SessionStatus.ABANDONED);
+
+        assertThatThrownBy(() -> service.submit(100L, answer(Verdict.EQUAL, 70)))
+            .isInstanceOf(ConflictException.class)
+            .hasMessageContaining("ended");
+        verify(evaluations, never()).saveAndFlush(any());
+    }
+
+    @Test
     void rejectsConfidenceOutsideRange() {
         assertThatThrownBy(() -> service.submit(100L, answer(Verdict.EQUAL, 49)))
             .isInstanceOf(BadRequestException.class);

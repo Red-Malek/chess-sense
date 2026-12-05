@@ -1,10 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CalibrationLabelPipe } from '../pipes/calibration-label.pipe';
 import { ProgressService } from '../services/progress.service';
 import { BreakdownTableComponent } from './breakdown-table/breakdown-table.component';
 import { CalibrationChartComponent } from './calibration-chart/calibration-chart.component';
+import { RadarAxis, toRadarAxes } from './radar-chart/radar-axes';
+import { RadarChartComponent } from './radar-chart/radar-chart.component';
 
 const KEY_LABELS: Record<string, string> = {
   EASY: 'Easy',
@@ -15,6 +17,14 @@ const KEY_LABELS: Record<string, string> = {
   ENDGAME: 'Endgame',
 };
 
+type RadarGroup = 'category' | 'gamePhase' | 'difficulty';
+
+const RADAR_GROUPS: { key: RadarGroup; label: string }[] = [
+  { key: 'category', label: 'Category' },
+  { key: 'gamePhase', label: 'Game phase' },
+  { key: 'difficulty', label: 'Difficulty' },
+];
+
 @Component({
   selector: 'app-progress-page',
   imports: [
@@ -23,6 +33,7 @@ const KEY_LABELS: Record<string, string> = {
     CalibrationLabelPipe,
     CalibrationChartComponent,
     BreakdownTableComponent,
+    RadarChartComponent,
   ],
   templateUrl: './progress-page.component.html',
   styleUrl: './progress-page.component.css',
@@ -30,6 +41,22 @@ const KEY_LABELS: Record<string, string> = {
 export class ProgressPageComponent {
   protected readonly service = inject(ProgressService);
   protected readonly labels = KEY_LABELS;
+  protected readonly radarGroups = RADAR_GROUPS;
+  protected readonly radarGroup = signal<RadarGroup>('category');
+
+  /** Axes of the strengths radar for the selected grouping. */
+  protected readonly radarAxes = computed<RadarAxis[]>(() => {
+    const p = this.service.progress();
+    if (!p) return [];
+    switch (this.radarGroup()) {
+      case 'category':
+        return toRadarAxes(p.byCategory);
+      case 'gamePhase':
+        return toRadarAxes(p.byGamePhase, KEY_LABELS, ['OPENING', 'MIDDLEGAME', 'ENDGAME']);
+      case 'difficulty':
+        return toRadarAxes(p.byDifficulty, KEY_LABELS, ['EASY', 'INTERMEDIATE', 'ADVANCED']);
+    }
+  });
 
   /** One sentence that explains the overall calibration gap in plain words. */
   protected readonly summary = computed(() => {

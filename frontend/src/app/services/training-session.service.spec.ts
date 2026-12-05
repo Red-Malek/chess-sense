@@ -203,6 +203,20 @@ describe('TrainingSessionService', () => {
     expect(service.submitting()).toBe(false);
   });
 
+  it('ends a session early with POST /api/sessions/{id}/abandon and updates the open session', () => {
+    openWith([0]);
+    let ended: SessionSummary | undefined;
+    service.abandon(7).subscribe((s) => (ended = s));
+
+    const req = http.expectOne('/api/sessions/7/abandon');
+    expect(req.request.method).toBe('POST');
+    req.flush(session({ status: 'ABANDONED', answeredCount: 1 }));
+
+    expect(ended?.status).toBe('ABANDONED');
+    expect(service.session()?.status).toBe('ABANDONED');
+    expect(service.results()[0]).toBeDefined(); // the answers are kept
+  });
+
   it('loads the history', () => {
     service.loadHistory();
     expect(service.historyLoading()).toBe(true);

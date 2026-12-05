@@ -86,6 +86,28 @@ describe('ProgressPageComponent', () => {
     expect(el.querySelectorAll('.bucket.thin').length).toBe(4);
   });
 
+  it('draws the strengths radar and switches the grouping', async () => {
+    http.expectOne('/api/progress').flush(PROGRESS);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const tab = (label: string) =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('button.tab')).find((b) =>
+        (b.textContent ?? '').includes(label),
+      )!;
+
+    expect(text()).toContain('Strengths by group');
+    // only one category has answers, so there is nothing to draw yet
+    expect(el.querySelector('app-radar-chart svg')).toBeNull();
+    expect(text()).toContain('at least three different groups');
+
+    tab('Difficulty').click();
+    await fixture.whenStable();
+    expect(el.querySelector('app-radar-chart svg')).toBeTruthy();
+    expect(el.querySelectorAll('app-radar-chart .axis-name').length).toBe(3);
+    expect(el.querySelector('app-radar-chart')!.textContent).toContain('70% right · 20 answers');
+    expect(tab('Difficulty').getAttribute('aria-selected')).toBe('true');
+  });
+
   it('invites a new player to train', async () => {
     http.expectOne('/api/progress').flush({
       ...PROGRESS,

@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, forkJoin, tap } from 'rxjs';
 import { Answer } from '../models/answer.model';
 import {
   EvaluationResult,
@@ -52,6 +52,15 @@ export class TrainingSessionService {
 
   create(request: SessionCreateRequest): Observable<SessionSummary> {
     return this.http.post<SessionSummary>('/api/sessions', request);
+  }
+
+  /** Ends a session early. Answers already given are kept and still count in the progress. */
+  abandon(id: number): Observable<SessionSummary> {
+    return this.http.post<SessionSummary>(`/api/sessions/${id}/abandon`, {}).pipe(
+      tap((ended) => {
+        if (this.session()?.id === ended.id) this.session.set(ended);
+      }),
+    );
   }
 
   /**

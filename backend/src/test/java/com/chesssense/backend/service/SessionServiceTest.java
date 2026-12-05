@@ -17,13 +17,17 @@ import com.chesssense.backend.exception.BadRequestException;
 import com.chesssense.backend.entity.Category;
 import com.chesssense.backend.entity.Difficulty;
 import com.chesssense.backend.entity.GamePhase;
+import com.chesssense.backend.entity.SessionStatus;
 import com.chesssense.backend.entity.TrainingSession;
+import com.chesssense.backend.exception.ConflictException;
+import com.chesssense.backend.exception.ResourceNotFoundException;
 import com.chesssense.backend.repository.CategoryRepository;
 import com.chesssense.backend.repository.EvaluationRepository;
 import com.chesssense.backend.repository.SessionPositionRepository;
 import com.chesssense.backend.repository.TrainingSessionRepository;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -176,5 +180,51 @@ class SessionServiceTest {
         assertThat(response.configuration().categories()).isEmpty();
         assertThat(response.configuration().difficulty()).isNull();
         assertThat(response.configuration().gamePhase()).isNull();
+    }
+
+    private TrainingSession ownSession(long id, SessionStatus status) {
+        TrainingSession s = new TrainingSession();
+        ReflectionTestUtils.setField(s, "id", id);
+        s.setStatus(status);
+        when(sessions.findByIdAndUserId(id, 1L)).thenReturn(Optional.of(s));
+        return s;
+    }
+
+    @Test
+    void endingAnUnfinishedSessionMarksItAbandoned() {
+        TrainingSession s = ownSession(5L, SessionStatus.IN_PROGRESS);
+
+        SessionResponse response = service(1).abandon(5L);
+
+        assertThat(s.getStatus()).isEqualTo(SessionStatus.ABANDONED);
+        assertThat(response.status()).isEqualTo(SessionStatus.ABANDONED);
+        verify(sessions).save(s);
+    }
+
+    @Test
+    void endingAnEndedSessionAgainChangesNothing() {
+        TrainingSession s = ownSession(5L, SessionStatus.ABANDONED);
+
+        SessionResponse response = service(1).abandon(5L);
+
+        assertThat(response.status()).isEqualTo(SessionStatus.ABANDONED);
+        verify(sessions, never()).save(any());
+        assertThat(s.getStatus()).isEqualTo(SessionStatus.ABANDONED);
+    }
+
+    @Test
+    void aCompletedSessionCannotBeEnded() {
+        TrainingSession s = ownSession(5L, SessionStatus.COMPLETED);
+
+        assertThatThrownBy(() -> service(1).abandon(5L)).isInstanceOf(ConflictException.class);
+        assertThat(s.getStatus()).isEqualTo(SessionStatus.COMPLETED);
+        verify(sessions, never()).save(any());
+    }
+
+    @Test
+    void anotherPlayersSessionLooksMissing() {
+        when(sessions.findByIdAndUserId(9L, 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service(1).abandon(9L)).isInstanceOf(ResourceNotFoundException.class);
     }
 }

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BoardViewComponent } from '../board-view/board-view.component';
 import { Answer } from '../models/answer.model';
 import { SessionPositionView } from '../models/session.model';
@@ -12,6 +12,7 @@ import { VerdictLabelPipe } from '../pipes/verdict-label.pipe';
 import { TrainingSessionService } from '../services/training-session.service';
 import { VerdictFormComponent } from '../verdict-form/verdict-form.component';
 import { CalculationLine, fenAfterUci, moveNumberInfo } from './calculation-line';
+import { sideToMove } from './side-to-move';
 
 /** evaluating: choose a verdict; proving: enter a line; submitted: recorded, reference shown. */
 type Stage = 'evaluating' | 'proving' | 'submitted';
@@ -32,12 +33,14 @@ interface ShownAnswer {
     RouterLink,
   ],
   selector: 'app-session-page',
+  host: { '(document:keydown.escape)': 'keepPlaying()' },
   styleUrl: './session-page.component.css',
   templateUrl: './session-page.component.html',
 })
 export class SessionPageComponent {
   protected readonly training = inject(TrainingSessionService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly invalidId = signal(false);
 
@@ -96,6 +99,14 @@ export class SessionPageComponent {
     const moves = this.savedLine();
     return moves.length ? (moves[moves.length - 1].fenAfter ?? view.position.fen) : view.position.fen;
   });
+
+  /** Whose turn it is in the position as given (not in the line the player is entering). */
+  protected readonly turn = computed(() => sideToMove(this.training.current()?.position.fen ?? ''));
+
+  /** The "end this session?" confirmation is open. */
+  protected readonly leaving = signal(false);
+  protected readonly ending = signal(false);
+  protected readonly endError = signal<string | null>(null);
 
   protected readonly canGoPrevious = computed(
     () => this.training.currentIndex() > 0 && this.stage() !== 'proving',
@@ -164,6 +175,39 @@ export class SessionPageComponent {
     });
   }
 
+  /** Back arrow: an unfinished session asks first; a finished one just goes back to the list. */
+  protected back(): void {
+    if (this.training.session()?.status === 'IN_PROGRESS') {
+      this.leaving.set(true);
+    } else {
+      void this.router.navigateByUrl('/history');
+    }
+  }
+
+  protected keepPlaying(): void {
+    this.leaving.set(false);
+    this.endError.set(null);
+  }
+
+  /** Ends the session on the server (answers are kept), then returns to the setup page. */
+  protected endSession(): void {
+    const session = this.training.session();
+    if (!session || this.ending()) return;
+    this.ending.set(true);
+    this.endError.set(null);
+    this.training.abandon(session.id).subscribe({
+      next: () => {
+        this.ending.set(false);
+        this.leaving.set(false);
+        void this.router.navigateByUrl('/setup');
+      },
+      error: () => {
+        this.ending.set(false);
+        this.endError.set('Could not end the session. Try again.');
+      },
+    });
+  }
+
   protected go(step: -1 | 1): void {
     this.resetLocal();
     this.training.go(step);
@@ -174,5 +218,8 @@ export class SessionPageComponent {
     this.lockedAnswer.set(null);
     this.line.set(null);
     this.elapsed.set(0);
+    this.leaving.set(false);
+    this.ending.set(false);
+    this.endError.set(null);
   }
 }
