@@ -1,7 +1,7 @@
 import { CatalogPosition } from './catalog-position.model';
 import { Verdict } from './verdict.model';
 
-export type SessionStatus = 'IN_PROGRESS' | 'COMPLETED';
+export type SessionStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
 
 /** Filters a session was created with. Empty list / null = unrestricted. */
 export interface SessionConfiguration {

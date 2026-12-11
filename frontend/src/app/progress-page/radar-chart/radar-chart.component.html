@@ -1,0 +1,34 @@
+@if (geometry(); as g) {
+  <figure class="radar">
+    <svg [attr.viewBox]="'0 0 ' + width + ' ' + height" role="img"
+         [attr.aria-label]="'Accuracy and confidence per group. ' + summary()">
+      @for (ring of g.rings; track ring.percent) {
+        <polygon class="ring" [attr.points]="ring.points" />
+        <text class="ring-label" [attr.x]="cx + 4" [attr.y]="ring.labelY - 2">{{ ring.percent }}%</text>
+      }
+      @for (spoke of g.spokes; track $index) {
+        <line class="spoke" [attr.x1]="cx" [attr.y1]="cy" [attr.x2]="spoke.x" [attr.y2]="spoke.y" />
+      }
+      <polygon class="series confidence" [attr.points]="g.confidence" />
+      <polygon class="series accuracy" [attr.points]="g.accuracy" />
+      @for (dot of g.dots; track dot.index) {
+        <circle class="dot" [class.thin]="dot.thin" [attr.cx]="dot.x" [attr.cy]="dot.y" r="4.5" />
+      }
+      @for (label of g.labels; track $index) {
+        <text class="axis-label" [class.thin]="label.thin" [attr.x]="label.x" [attr.y]="label.y"
+              [attr.text-anchor]="label.anchor">
+          <tspan class="axis-name">{{ label.name }}</tspan>
+          <tspan class="axis-detail" [attr.x]="label.x" dy="1.35em">{{ label.detail }}</tspan>
+        </text>
+      }
+    </svg>
+    <figcaption class="legend" aria-hidden="true">
+      <span><i class="key accuracy"></i>Accuracy</span>
+      <span><i class="key confidence"></i>Stated confidence</span>
+    </figcaption>
+  </figure>
+} @else {
+  <p class="empty">
+    Answer positions from at least three different groups to draw this chart.
+  </p>
+}

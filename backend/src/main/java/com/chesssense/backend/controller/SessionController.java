@@ -79,4 +79,15 @@ public class SessionController {
     public SessionResponse complete(@PathVariable Long id) {
         return sessions.complete(id);
     }
+
+    @Operation(summary = "End a session early",
+        description = "Marks an unfinished session as ABANDONED so the player can start over. "
+            + "Answers already given are kept; no more answers are accepted for this session.")
+    @ApiResponse(responseCode = "200", description = "Session ended (also when it was already ended)")
+    @ApiResponse(responseCode = "404", description = "No such session for this player")
+    @ApiResponse(responseCode = "409", description = "The session is already completed")
+    @PostMapping("/{id}/abandon")
+    public SessionResponse abandon(@PathVariable Long id) {
+        return sessions.abandon(id);
+    }
 }

@@ -20,10 +20,14 @@
             <span class="count">{{ describe(s.configuration) }}</span>
           </div>
           <span class="status-chip" [class.done]="s.status === 'COMPLETED'">
-            {{ s.status === 'COMPLETED' ? 'Completed' : 'In progress' }}
+            {{ s.status === 'COMPLETED' ? 'Completed' : s.status === 'ABANDONED' ? 'Ended early' : 'In progress' }}
           </span>
           @if (s.status === 'COMPLETED') {
             <a class="btn" [routerLink]="['/session', s.id, 'results']">Results</a>
+          } @else if (s.status === 'ABANDONED') {
+            @if (s.answeredCount > 0) {
+              <a class="btn" [routerLink]="['/session', s.id, 'results']">Results</a>
+            }
           } @else {
             <a class="btn" [routerLink]="['/session', s.id]">Continue</a>
           }

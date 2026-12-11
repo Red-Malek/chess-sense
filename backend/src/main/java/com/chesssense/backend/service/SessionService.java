@@ -136,6 +136,23 @@ public class SessionService {
         return SessionMapper.toResponse(sessions.save(session), total, answered);
     }
 
+    /**
+     * Ends a session early so the player can start over with other filters. Answers already
+     * given are kept. Idempotent; a completed session cannot be ended.
+     */
+    @Transactional
+    public SessionResponse abandon(Long id) {
+        TrainingSession session = owned(id);
+        if (session.getStatus() == SessionStatus.COMPLETED) {
+            throw new ConflictException("A completed session cannot be ended");
+        }
+        if (session.getStatus() == SessionStatus.IN_PROGRESS) {
+            session.setStatus(SessionStatus.ABANDONED);
+            sessions.save(session);
+        }
+        return summarize(session);
+    }
+
     /** Someone else's session looks exactly like a missing one: no information leak. */
     private TrainingSession owned(Long id) {
         return sessions.findByIdAndUserId(id, currentUser.current().getId())
